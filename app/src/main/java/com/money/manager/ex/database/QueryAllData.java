@@ -34,7 +34,7 @@ public class QueryAllData
     public static final String Month = "Month";
     public static final String Day = "Day";
     public static final String Category = "Category";
-    public static final String Subcategory = "Subcategory";
+//    public static final String Subcategory = "Subcategory";
     public static final String AMOUNT = "Amount";
     public static final String BaseConvRate = "BaseConvRate";
     public static final String CURRENCYID = "CurrencyID";
@@ -54,6 +54,7 @@ public class QueryAllData
     public static final String currency = "currency";
     public static final String ATTACHMENTCOUNT = "ATTACHMENTCOUNT";
     public static final String TAGS = "TAGS";
+    public static final String COLOR = "COLOR";
 
     public QueryAllData(Context context) {
         super(MmxFileUtils.getRawAsString(context, R.raw.query_alldata), DatasetType.QUERY, "queryalldata");
@@ -65,9 +66,9 @@ public class QueryAllData
     @Override
     public String[] getAllColumns() {
         return new String[]{"ID AS _id", ID, TransactionType, Date, Year, Month, Day, ATTACHMENTCOUNT,
-                Category, Subcategory, AMOUNT, BaseConvRate, CURRENCYID, AccountName, ACCOUNTID,
+                Category, AMOUNT, BaseConvRate, CURRENCYID, AccountName, ACCOUNTID,
                 SPLITTED, CATEGID, PAYEENAME, PAYEEID, TransactionNumber, STATUS, Notes,
                 ToAccountName, TOACCOUNTID, ToAmount, ToCurrencyId,
-                currency, TAGS};
+                currency, TAGS, COLOR};
     }
 }

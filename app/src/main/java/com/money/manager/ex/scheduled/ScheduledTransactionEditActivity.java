@@ -19,6 +19,7 @@ package com.money.manager.ex.scheduled;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -45,6 +46,7 @@ import com.money.manager.ex.datalayer.SplitScheduledCategoryRepository;
 import com.money.manager.ex.datalayer.TaglinkRepository;
 import com.money.manager.ex.domainmodel.RecurringTransaction;
 import com.money.manager.ex.domainmodel.SplitRecurringCategory;
+import com.money.manager.ex.domainmodel.TagLink;
 import com.money.manager.ex.servicelayer.RecurringTransactionService;
 import com.money.manager.ex.transactions.EditTransactionCommonFunctions;
 import com.money.manager.ex.transactions.events.DialogNegativeClickedEvent;
@@ -116,6 +118,21 @@ public class ScheduledTransactionEditActivity
                     long id = getIntent().getLongExtra(KEY_BILL_DEPOSITS_ID, Constants.NOT_SET);
                     // select data transaction
                     loadRecurringTransaction(id);
+                } else if (action != null && action.equals(Intent.ACTION_INSERT) && getIntent().getLongExtra(KEY_BILL_DEPOSITS_ID, Constants.NOT_SET) != -1) {
+                    long id = getIntent().getLongExtra(KEY_BILL_DEPOSITS_ID, Constants.NOT_SET);
+                    // select data transaction
+                    loadRecurringTransaction(id);
+                    mCommon.transactionEntity.setId(null);
+                    // clear cross reference for tag, and split
+                    mCommon.transactionEntity.setTagLinks(TagLink.clearCrossReference(mCommon.transactionEntity.getTagLinks()));
+                    if ( mCommon.mSplitTransactions != null) {
+                        for (ISplitTransaction split : mCommon.mSplitTransactions) {
+                            SplitRecurringCategory splitEntity = (SplitRecurringCategory) split;
+                            splitEntity.setId(null);
+                            splitEntity.setTagLinks(TagLink.clearCrossReference(split.getTagLinks()));
+                            splitEntity.setTransId(-1);
+                        }
+                    }
                 } else {
                     mCommon.transactionEntity.setAccountId(getIntent().getLongExtra(KEY_ACCOUNT_ID, Constants.NOT_SET));
                 }
@@ -138,7 +155,7 @@ public class ScheduledTransactionEditActivity
         mCommon.onTransactionTypeChanged(mCommon.transactionEntity.getTransactionType());
         mCommon.showPayeeName();
         mCommon.displayCategoryName();
-        mCommon.displayTags();
+//        mCommon.displayTags(); allready in init
 
         showPaymentsLeft();
 
@@ -199,9 +216,15 @@ public class ScheduledTransactionEditActivity
     }
 
     @Override
-    public void onBackPressed() {
-        onActionCancelClick();
+    public boolean onHandleOnBackPressed() {
+        return !onActionCancelClick();
     }
+
+//    @Override
+//    public void onBackPressed() {
+//        if (!onActionCancelClick())
+//            super.onBackPressed();
+//    }
 
     @Override
     public boolean onActionDoneClick() {
@@ -370,6 +393,10 @@ public class ScheduledTransactionEditActivity
 
         // Tag
         mCommon.initTagsControls();
+
+        // color
+        mCommon.initColorControls();
+
     }
 
     private void initializePaymentDateSelector() {
@@ -486,15 +513,15 @@ public class ScheduledTransactionEditActivity
         }
 
         AccountRepository accountRepository = new AccountRepository(this);
-        mCommon.mToAccountName = accountRepository.loadName(mCommon.transactionEntity.getAccountToId());
+        mCommon.mToAccountName = accountRepository.loadName(mCommon.transactionEntity.getToAccountId());
 
         mCommon.loadPayeeName(mCommon.transactionEntity.getPayeeId());
         mCommon.loadCategoryName();
 
         // load Tags
-        if (mCommon.mTaglinks == null ) {
+        if (mCommon.transactionEntity.getTagLinks() == null ) {
             TaglinkRepository taglinkRepository = new TaglinkRepository(this);
-            mCommon.mTaglinks = taglinkRepository.loadTaglinksFor(recurringTransactionId, mCommon.transactionEntity.getTransactionModel());
+            mCommon.transactionEntity.setTagLinks(taglinkRepository.loadByRef(recurringTransactionId, mCommon.transactionEntity.getTransactionModel()));
         }
 
 
@@ -562,6 +589,9 @@ public class ScheduledTransactionEditActivity
 
         if (!validateData()) return false;
 
+        // invalidate Cache for ScheduledTransactionForecastListServices
+        ScheduledTransactionForecastListServices.destroyInstance();
+
         boolean isTransfer = mCommon.transactionEntity.getTransactionType().equals(TransactionTypes.Transfer);
         if (!isTransfer) {
             mCommon.resetTransfer();
@@ -610,6 +640,7 @@ public class ScheduledTransactionEditActivity
         // has split transaction
         boolean hasSplitCategories = mCommon.hasSplitCategories();
         if (hasSplitCategories) {
+            TaglinkRepository taglinkRepository = new TaglinkRepository(this);
             for (ISplitTransaction item : mCommon.mSplitTransactions) {
                 SplitRecurringCategory splitEntity = (SplitRecurringCategory) item;
 
@@ -630,6 +661,11 @@ public class ScheduledTransactionEditActivity
                         return false;
                     }
                 }
+
+                // save tag for split
+                taglinkRepository.saveAllFor(splitEntity.getTransactionModel(),
+                        splitEntity.getId(),
+                        splitEntity.getTagLinks());
             }
         }
 

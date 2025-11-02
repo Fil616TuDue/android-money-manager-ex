@@ -47,7 +47,6 @@
     <!-- preferences -->
     <string name="preferences_general">Général</string>
     <string name="preferences_perdatabase">Par-Base de données</string>
-    <string name="preferences_dispaly">Affichage</string>
     <string name="preferences_behaviour">Comportement</string>
     <string name="base_currency">Devise de référence</string>
     <string name="base_currency_changed">Devise de référence modifiée</string>
@@ -200,7 +199,6 @@
     <string name="current_year">Année en cours</string>
     <string name="future_transactions">Opérations à venir</string>
     <string name="show_transaction">Voir opérations</string>
-    <string name="changelog">Journal des modifications</string>
     <string name="transaction_number">Numéro de l\'opération</string>
     <string name="widget_summary">Résumé</string>
     <string name="widget_all_accounts">Tous les comptes</string>
@@ -213,7 +211,6 @@
     <string name="bi_weekly">Bi-hebdomadaire</string>
     <string name="monthly">Mensuel</string>
     <string name="bi_monthly">Bi-mensuel</string>
-    <string name="quaterly">Trimestriel</string>
     <string name="half_year">Semestriel</string>
     <string name="yearly">Annuel</string>
     <string name="four_months">Quatre mois</string>
@@ -270,7 +267,6 @@
     <string name="no_stock_data">Aucune donnée de stock disponible pour ce compte.</string>
     <string name="month">Mois</string>
     <string name="year">Année</string>
-    <string name="menu_reports">Rapports</string>
     <string name="menu_report_income_vs_expenses">Revenus Vs dépenses</string>
     <string name="total">Total</string>
     <!--<string name="option">Option</string>-->
@@ -323,7 +319,6 @@
     <string name="open_database">Ouvrir la base de données</string>
     <string name="synchronization_interval">Intervalle de synchronisation</string>
     <string name="summary_synchronization_interval">Quelle fréquence de synchronisation ?</string>
-    <string name="tips_new_version_dropbox">Depuis la version 1.2.0, Money Manager Ex pour Android a changé la gestion de la synchronisation avec Dropbox. Pour les utilisateurs qui utilisent déjà la synchro avec Dropbox, vous devez refaire la configuration. \nLa synchronisation avec Dropbox et la sélection de la base de données, se trouve dans les réglages. \nDepuis la version 1.2.0, Money Manager Ex pour Android peut synchroniser automatiquement la base de données avec Dropbox</string>
     <string name="title_transaction_shown_balance">Affiche le solde pour chaque opération</string>
     <string name="summary_transaction_shown_balance">Affiche le solde pour chaque opération. L\'affichage du solde pourrait rendre l\'application plus lente</string>
     <string name="menu_open_database">Ouvrir la base de données</string>
@@ -416,7 +411,6 @@
     <string name="montly_last_bussines_day">Mensuel (dernier jour ouvrable)</string>
     <!-- languages -->
     <string name="locale_application">Langue</string>
-    <string name="locale_ar">Arabe</string>
     <string name="transaction_cancel_confirm">Êtes-vous sûr de vouloir annuler vos modifications ?</string>
     <string name="keep_editing">Continuer</string>
     <string name="discard">Abandonner</string>
@@ -581,7 +575,7 @@
     <string name="budget_name">Nom du budget</string>
     <string name="budget_year">Année du budget</string>
     <string name="budget_month">Mois du budget</string>
-    <string name="copy">Copier</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">L\'application va maintenant s’arrêter pour appliquer les modifications. Veuillez la redémarrer.</string>
     <string name="print">Imprimer</string>
     <string name="min_19">Android 4.4 est la version minimale requise pour imprimer le document.</string>
@@ -705,4 +699,11 @@
     <string name="issue_open">"Ouvrir un ticket sur GitHub "</string>
     <!-- Builder button -->
     <string name="CLEAR_ALL">Effacer tout</string>
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Tous les comptes</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Journal des modifications</string>
 </resources>

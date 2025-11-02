@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Γενικά</string>
     <string name="preferences_perdatabase">Ανά Βάση Δεδομένων</string>
-    <string name="preferences_dispaly">Εμφάνιση</string>
     <string name="preferences_behaviour">Συμπεριφορά</string>
     <string name="base_currency">Βασική νομισματική μονάδα</string>
     <string name="base_currency_changed">Βασικό νόμισμα άλλαξε</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Τρέχων έτος</string>
     <string name="future_transactions">Μελλοντικές συναλλαγές</string>
     <string name="show_transaction">Εμφάνιση συναλλαγών</string>
-    <string name="changelog">Καταγραφή αλλαγών</string>
     <string name="transaction_number">Αριθμός συναλλαγής</string>
     <string name="widget_summary">Περίληψη</string>
     <string name="widget_all_accounts">Όλοι οι λογαριασμοί</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">Δύο φορές την εβδομάδα</string>
     <string name="monthly">Μηνιαία</string>
     <string name="bi_monthly">Διμηνιαία</string>
-    <string name="quaterly">Τριμηνιαία</string>
     <string name="half_year">Εξαμηνιαία</string>
     <string name="yearly">Ετήσια</string>
     <string name="four_months">Τέσσερις μήνες</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">∆εν υπάρχουν στοιχεία για αυτόν τον λογαριασμό.</string>
     <string name="month">Μήνας</string>
     <string name="year">Έτος</string>
-    <string name="menu_reports">Αναφορές</string>
     <string name="menu_report_income_vs_expenses">Έσοδα vs  Έξοδα</string>
     <string name="total">Σύνολο </string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">Άνοιγμα βάσης δεδομένων</string>
     <string name="synchronization_interval">Διάστημα συγχρονισμού</string>
     <string name="summary_synchronization_interval">Πόσο συχνά πρέπει να συγχρονίζει;</string>
-    <string name="tips_new_version_dropbox">Από την έκδοση 1.2.0 του Money Manager Ex  για το Android έχει αλλάξει η διαχείριση συγχρονισμού με Dropbox. Για τους χρήστες που ήδη χρησιμοποιούν τον συγχρονισμό με Dropbox, πρέπει να ξανακάνουν τη διαμόρφωση παραμέτρων. \n Ο συγχρονισμός με Dropbox και η επιλογή της βάσης δεδομένων, βρίσκεται στις ρυθμίσεις. \n Από την έκδοση 1.2.0 του Money Manager Ex για Android μπορεί αυτόματα να συγχρονίσει τη βάση δεδομένων με Dropbox</string>
     <string name="title_transaction_shown_balance">Εμφανίζει το υπόλοιπο για κάθε συναλλαγή</string>
     <string name="summary_transaction_shown_balance">Εμφανίζει το υπόλοιπο για κάθε συναλλαγή. Η επίδειξη της ισορροπίας θα μπορούσε να κάνει την εφαρμογή πιο αργή</string>
     <string name="menu_open_database">Άνοιγμα βάσης δεδομένων</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">Μηνιαία (τελευταία εργάσιμη ημέρα)</string>
     <!-- languages -->
     <string name="locale_application">Γλώσσα Εφαρμογής</string>
-    <string name="locale_ar">Αραβικά</string>
     <string name="transaction_cancel_confirm">Θέλετε σίγουρα να απορρίψετε τις αλλαγές;</string>
     <string name="keep_editing">Διατήρηση επεξεργασίας</string>
     <string name="discard">Απόρριψη</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">Όνομα προϋπολογισμού</string>
     <string name="budget_year">Προϋπολογισμός έτους</string>
     <string name="budget_month">Προϋπολογισμός Μήνα</string>
-    <string name="copy">Αντίγραφο</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Η εφαρμογή τώρα θα κλείσει για να εφαρμοστούν οι αλλαγές. Παρακαλώ κάντε επανεκκίνηση.</string>
     <string name="print">Εκτύπωση</string>
     <string name="min_19">Χρειάζεται τουλάχιστον Android 4.4, ώστε να είναι σε θέση να εκτυπώσετε το έγγραφο.</string>
@@ -678,4 +672,11 @@
     <string name="shares_accounts">Μετοχικοί Λογαριασμοί</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Όλοι οι λογαριασμοί</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Καταγραφή αλλαγών</string>
 </resources>

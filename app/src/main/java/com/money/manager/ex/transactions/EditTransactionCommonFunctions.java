@@ -18,7 +18,7 @@ package com.money.manager.ex.transactions;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.content.DialogInterface;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -45,10 +45,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.money.manager.ex.Constants;
 import com.money.manager.ex.MmexApplication;
-import com.money.manager.ex.datalayer.TagRepository;
 import com.money.manager.ex.datalayer.TaglinkRepository;
-import com.money.manager.ex.domainmodel.Tag;
-import com.money.manager.ex.domainmodel.Taglink;
 import com.money.manager.ex.payee.PayeeActivity;
 import com.money.manager.ex.R;
 import com.money.manager.ex.account.AccountListActivity;
@@ -80,6 +77,8 @@ import com.money.manager.ex.settings.PerDatabaseFragment;
 import com.money.manager.ex.settings.SettingsActivity;
 import com.money.manager.ex.utils.MmxDate;
 import com.money.manager.ex.utils.MmxDateTimeUtils;
+import com.money.manager.ex.utils.TransactionColorUtils;
+import com.money.manager.ex.utils.TagLinkUtils;
 import com.shamanland.fonticon.FontIconView;
 import com.squareup.sqlbrite3.BriteDatabase;
 
@@ -108,16 +107,6 @@ public class EditTransactionCommonFunctions {
     // to get database uri
     @Inject
     Lazy<RecentDatabasesProvider> mDatabases;
-    public EditTransactionCommonFunctions(MmxBaseFragmentActivity parentActivity,
-                                          ITransactionEntity transactionEntity, BriteDatabase database) {
-        super();
-
-        activity = parentActivity;
-        this.transactionEntity = transactionEntity;
-        this.mDatabase = database;
-
-        MmexApplication.getApp().iocComponent.inject(this);
-    }
 
     @Inject Lazy<MmxDateTimeUtils> dateTimeUtilsLazy;
 
@@ -128,10 +117,6 @@ public class EditTransactionCommonFunctions {
     public String categoryName, subCategoryName;
     public ArrayList<ISplitTransaction> mSplitTransactions;
     public ArrayList<ISplitTransaction> mSplitTransactionsDeleted;
-
-    public ArrayList<Attachment> mAttachments;
-
-    public ArrayList<Taglink> mTaglinks;
 
     // Controls
     public EditTransactionViewHolder viewHolder;
@@ -149,6 +134,18 @@ public class EditTransactionCommonFunctions {
     private String[] mStatusValues;    // arrays to manage trans.code and status
     private String mUserDateFormat;
 
+
+    public EditTransactionCommonFunctions(MmxBaseFragmentActivity parentActivity,
+                                          ITransactionEntity transactionEntity, BriteDatabase database) {
+        super();
+
+        activity = parentActivity;
+        this.transactionEntity = transactionEntity;
+        this.mDatabase = database;
+
+        MmexApplication.getApp().iocComponent.inject(this);
+    }
+
     public boolean deleteMarkedSplits(IRepository repository) {
         for (int i = 0; i < mSplitTransactionsDeleted.size(); i++) {
             ISplitTransaction splitToDelete = mSplitTransactionsDeleted.get(i);
@@ -161,6 +158,8 @@ public class EditTransactionCommonFunctions {
                 Timber.w("Delete split transaction failed!");
                 return false;
             }
+            TaglinkRepository taglinkRepository = new TaglinkRepository(getContext());
+            taglinkRepository.deleteForType(splitToDelete.getId(), splitToDelete.getTransactionModel());
         }
 
         return true;
@@ -170,12 +169,6 @@ public class EditTransactionCommonFunctions {
     public void displayNotes() {
         if( this.viewHolder.edtNotes == null ) return;
         this.viewHolder.edtNotes.setText(transactionEntity.getNotes());
-    }
-
-    public void displayTags() {
-        if( this.viewHolder.tagsListTextView == null ) return;
-        TaglinkRepository repo = new TaglinkRepository(getContext());
-        this.viewHolder.tagsListTextView.setText( repo.loadTagsfor( mTaglinks ) );
     }
 
     public void displayCategoryName() {
@@ -228,9 +221,9 @@ public class EditTransactionCommonFunctions {
     }
 
     public Long getDestinationCurrencyId() {
-        Long accountId = this.transactionEntity.getAccountToId();
+        Long accountId = this.transactionEntity.getToAccountId();
         // The destination account/currency is hidden by default and may be uninitialized.
-        if (!transactionEntity.hasAccountTo() && !mAccountIdList.isEmpty()) {
+        if (!transactionEntity.hasToAccount() && !mAccountIdList.isEmpty()) {
             accountId = mAccountIdList.get(0);
         }
 
@@ -281,7 +274,8 @@ public class EditTransactionCommonFunctions {
     }
 
     public boolean hasAttachments() {
-        return !getAttachments().isEmpty();
+        if (getAttachments() == null ) return false;
+        return  !getAttachments().isEmpty();
     }
 
     /**
@@ -308,7 +302,7 @@ public class EditTransactionCommonFunctions {
         if (accountId != null) {
             addMissingAccountToSelectors(accountRepository, accountId);
         }
-        addMissingAccountToSelectors(accountRepository, transactionEntity.getAccountToId());
+        addMissingAccountToSelectors(accountRepository, transactionEntity.getToAccountId());
         // add the default account, if any.
         Long defaultAccount = settings.getGeneralSettings().getDefaultAccountId();
         // Set the current account, if not set already.
@@ -350,10 +344,10 @@ public class EditTransactionCommonFunctions {
 
                     if (isTransfer) {
                         // calculate the exchange amount if it is 0.
-                        if (transactionEntity.getAmountTo().isZero()) {
-                            Money convertedAmount = calculateAmountTo();
-                            transactionEntity.setAmountTo(convertedAmount);
-                            displayAmountTo();
+                        if (transactionEntity.getToAmount().isZero()) {
+                            Money convertedAmount = calculateToAmount();
+                            transactionEntity.setToAmount(convertedAmount);
+                            displayToAmount();
                         }
                         // Recalculate the original amount when the currency changes.
                         if (originalCurrencyId != getSourceCurrencyId()) {
@@ -367,7 +361,7 @@ public class EditTransactionCommonFunctions {
                 } else {
                     long originalCurrencyId = getDestinationCurrencyId();
 
-                    transactionEntity.setAccountToId(accountId);
+                    transactionEntity.setToAccountId(accountId);
 
                     if (isTransfer) {
                         // calculate the exchange amount if it is 0.
@@ -378,12 +372,12 @@ public class EditTransactionCommonFunctions {
                         }
                         // Recalculate the original amount when the currency changes.
                         if (originalCurrencyId != getDestinationCurrencyId()) {
-                            Money exchangeAmount = calculateAmountTo();
-                            transactionEntity.setAmountTo(exchangeAmount);
-                            displayAmountTo();
+                            Money exchangeAmount = calculateToAmount();
+                            transactionEntity.setToAmount(exchangeAmount);
+                            displayToAmount();
                         }
                     } else {
-                        displayAmountTo();
+                        displayToAmount();
                     }
                 }
 
@@ -395,6 +389,38 @@ public class EditTransactionCommonFunctions {
             }
         };
 
+        //added by velmuruganc
+        viewHolder.swapAccountButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                //enable swap only if it is type of transfer
+                if(transactionEntity.getTransactionType().equals(TransactionTypes.Transfer)) {
+                    //get the account id
+                    long fromAccountId = transactionEntity.getAccountId();
+                    long toAccountId = transactionEntity.getToAccountId();
+
+                    //get the account index
+                    int fromAccountIndex = mAccountIdList.indexOf(fromAccountId);
+                    int toAccountIndex = mAccountIdList.indexOf(toAccountId);
+
+                    //Swap From Account to To Account
+                    if (fromAccountIndex >= 0) {
+                        viewHolder.spinAccountTo.setSelection(fromAccountIndex, true);
+                    }
+                    viewHolder.spinAccountTo.setOnItemSelectedListener(listener);
+
+                    //Swap To Account to From Account
+                    if (toAccountIndex >= 0) {
+                        viewHolder.spinAccount.setSelection(toAccountIndex, true);
+                    }
+                    viewHolder.spinAccount.setOnItemSelectedListener(listener);
+
+                    setDirty(true);
+                }
+            }
+        });
+
         // Account
 
         int accountIndex = mAccountIdList.indexOf(accountId);
@@ -405,8 +431,8 @@ public class EditTransactionCommonFunctions {
 
         // To Account
 
-        if (transactionEntity.hasAccountTo() && mAccountIdList.contains(transactionEntity.getAccountToId())) {
-            viewHolder.spinAccountTo.setSelection(mAccountIdList.indexOf(transactionEntity.getAccountToId()), true);
+        if (transactionEntity.hasToAccount() && mAccountIdList.contains(transactionEntity.getToAccountId())) {
+            viewHolder.spinAccountTo.setSelection(mAccountIdList.indexOf(transactionEntity.getToAccountId()), true);
         }
         viewHolder.spinAccountTo.setOnItemSelectedListener(listener);
     }
@@ -423,7 +449,7 @@ public class EditTransactionCommonFunctions {
 //                if (v.equals(viewHolder.txtAmountTo)) {
 //                    // clicked Amount To.
 //                    currencyId = getDestinationCurrencyId();
-//                    amount = transactionEntity.getAmountTo();
+//                    amount = transactionEntity.getToAmount();
 //                } else {
 //                    // clicked Amount.
 //                    currencyId = getSourceCurrencyId();
@@ -452,10 +478,10 @@ public class EditTransactionCommonFunctions {
         });
 
         // amount to
-        displayAmountTo();
+        displayToAmount();
         viewHolder.txtAmountTo.setOnClickListener(view -> {
             long currencyId = getDestinationCurrencyId();
-            Money amount = transactionEntity.getAmountTo();
+            Money amount = transactionEntity.getToAmount();
 
 //                Intent intent = IntentFactory.getNumericInputIntent(getContext(), amount, currencyId);
 //                getActivity().startActivityForResult(intent, REQUEST_AMOUNT_TO);
@@ -573,96 +599,13 @@ public class EditTransactionCommonFunctions {
     }
 
     public void initTagsControls() {
-        if( this.viewHolder.tagsListTextView == null ) return;
-
-        if (mTaglinks == null) mTaglinks = new ArrayList<Taglink>();
-
-        this.viewHolder.tagsListTextView.setOnClickListener(v -> {
-            // inizialize display
-            TaglinkRepository repo = new TaglinkRepository(getContext());
-            this.viewHolder.tagsListTextView.setText( repo.loadTagsfor( mTaglinks ) );
-
-            TagRepository tagRepository = new TagRepository(getContext());
-            ArrayList<Tag> tagsList = tagRepository.getAllActiveTag();
-            boolean[] tagsFlag = new boolean[tagsList.size()];
-            String[] tagsListString = new String[tagsList.size()];
-            for (int i = 0; i < tagsList.size(); i++) {
-                tagsListString[i] = tagsList.get(i).getName();
-                // set default from mTagLink
-                long tagId = tagsList.get(i).getId().intValue();
-                if ( mTaglinks.stream().filter(x -> x.getTagId() == tagId ).findFirst().isPresent() ) {
-                    tagsFlag[i] = true;
-                };
-            }
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-            // set title
-            builder.setTitle(R.string.tagsList_transactions);
-            builder.setCancelable(false);
-            builder.setMultiChoiceItems(tagsListString, tagsFlag,  new DialogInterface.OnMultiChoiceClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i, boolean b) {
-                    tagsFlag[i] = b;
-                }
-            });
-
-            builder.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    // Initialize string builder
-                    // Save also taglink, loop at mtaglink to check actual record
-                    for (int j = 0; j < tagsList.size(); j++) {
-                        long tagId = tagsList.get(j).getId().intValue();
-                        Taglink taglink ;
-                        try {
-                            taglink = mTaglinks.stream().filter(x -> x.getTagId() == tagId ).findFirst().get();
-                        } catch ( Exception e) {
-                            taglink = null;
-                        }
-                        if (taglink == null ) {
-                            if ( ! tagsFlag[j] ) {
-                                // flag off and mlink not present, nothing to do
-                            } else {
-                                // flag on and mlink not present, create
-                                taglink = new Taglink();
-                                taglink.setRefType(transactionEntity.getTransactionModel());
-                                taglink.setRefId(transactionEntity.getId());
-                                taglink.setTagId(tagId);
-                                mTaglinks.add(taglink);
-                            }
-                        } else {
-                            if ( ! tagsFlag[j] ) {
-                                // flag off and mlink is present, delete
-                                mTaglinks.remove(taglink);
-                            } else {
-                                // flag on and mlink present  nothing
-                            }
-                        }
-                    }
-                    // update UI field
-                    displayTags();
-                }
-            });
-
-            builder.setNegativeButton(android.R.string.cancel,new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    // dismiss dialog
-                    dialogInterface.dismiss();
-                }
-            });
-
-            builder.setNeutralButton(R.string.CLEAR_ALL, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    mTaglinks.clear();
-                    displayTags();
-                }
-            });
-
-            // show dialog
-            builder.show();
-    });
+        (new TagLinkUtils(getContext())).initTagControls(viewHolder.tagsListTextView,
+                transactionEntity.getTagLinks(),
+                transactionEntity.getId(),
+                transactionEntity.getTransactionModel(),
+                tagLinks -> {
+                    transactionEntity.setTagLinks(tagLinks);
+                } );
 
     }
 
@@ -808,7 +751,7 @@ public class EditTransactionCommonFunctions {
             cursor.close();
         });
 
-        if (!transactionEntity.hasId() && (new BehaviourSettings(getContext()).getAutoTransactionNumber())) {
+        if (!transactionEntity.hasId() && transactionEntity.getTransactionNumber().isEmpty() && (new BehaviourSettings(getContext()).getAutoTransactionNumber())) {
             viewHolder.btnTransNumber.callOnClick();
         }
     }
@@ -837,6 +780,10 @@ public class EditTransactionCommonFunctions {
             Timber.d("Base folder not found or invalid");
             return; // Exit if the base folder is invalid or doesn't exist
         }
+
+        // Notify observers of changes if any new attachment is added
+        ContentResolver contentResolver = getContext().getContentResolver();
+        contentResolver.notifyChange(baseUri, null);
 
         // Access the 'Transaction' subfolder within the base folder
         DocumentFile transactionFolder = baseFolder.findFile("Transaction");
@@ -910,6 +857,17 @@ public class EditTransactionCommonFunctions {
                 : transactionEntity.getTransactionType();
         changeTransactionTypeTo(current);
     }
+
+    public void initColorControls() {
+        TransactionColorUtils tsc = new TransactionColorUtils( getContext() );
+        tsc.initColorControls( viewHolder.colorTextView,
+                transactionEntity.getColor(),
+                color -> {
+                    transactionEntity.setColor(color);
+                    setDirty(true);
+                });
+    }
+
 
     /**
      * Indicate whether the Split Categories is selected/checked.
@@ -985,7 +943,7 @@ public class EditTransactionCommonFunctions {
                 break;
 
             case RequestCodes.ACCOUNT:
-                transactionEntity.setAccountToId(data.getLongExtra(AccountListActivity.INTENT_RESULT_ACCOUNTID, Constants.NOT_SET));
+                transactionEntity.setToAccountId(data.getLongExtra(AccountListActivity.INTENT_RESULT_ACCOUNTID, Constants.NOT_SET));
                 mToAccountName = data.getStringExtra(AccountListActivity.INTENT_RESULT_ACCOUNTNAME);
                 break;
 
@@ -998,10 +956,14 @@ public class EditTransactionCommonFunctions {
                 break;
 
             case RequestCodes.CATEGORY:
-                this.transactionEntity.setCategoryId(data.getLongExtra(CategoryListActivity.INTENT_RESULT_CATEGID, Constants.NOT_SET));
-                categoryName = data.getStringExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME);
-                // refresh UI category
-                displayCategoryName();
+                long selectId = data.getLongExtra(CategoryListActivity.INTENT_RESULT_CATEGID, Constants.NOT_SET);
+                if ( selectId != -1) {
+                    // data is selected
+                    this.transactionEntity.setCategoryId(selectId);
+                    categoryName = data.getStringExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME);
+                    // refresh UI category
+                    displayCategoryName();
+                }
                 break;
 
             case RequestCodes.SPLIT_TX:
@@ -1034,8 +996,8 @@ public class EditTransactionCommonFunctions {
             this.transactionEntity.setAmount(amount);
             displayAmountFrom();
         } else {
-            this.transactionEntity.setAmountTo(amount);
-            displayAmountTo();
+            this.transactionEntity.setToAmount(amount);
+            displayToAmount();
         }
 
         // Handle currency exchange on Transfers.
@@ -1045,25 +1007,25 @@ public class EditTransactionCommonFunctions {
             if (fromCurrencyId.equals(toCurrencyId)) {
                 // Same currency. Update both values if the transfer is in the same currency.
                 this.transactionEntity.setAmount(amount);
-                this.transactionEntity.setAmountTo(amount);
+                this.transactionEntity.setToAmount(amount);
 
                 displayAmountFrom();
-                displayAmountTo();
+                displayToAmount();
                 // Exit here.
                 return;
             }
 
             // Different currency. Recalculate the other amount only if it has not been set.
             boolean shouldConvert = isAmountFrom
-                    ? transactionEntity.getAmountTo().isZero()
+                    ? transactionEntity.getToAmount().isZero()
                     : transactionEntity.getAmount().isZero();
             if (shouldConvert){
                 // Convert the value and write the amount into the other input box.
                 Money convertedAmount;
                 if (isAmountFrom) {
-                    convertedAmount = calculateAmountTo();
-                    transactionEntity.setAmountTo(convertedAmount);
-                    displayAmountTo();
+                    convertedAmount = calculateToAmount();
+                    transactionEntity.setToAmount(convertedAmount);
+                    displayToAmount();
                 } else {
                     convertedAmount = calculateAmountFrom();
                     transactionEntity.setAmount(convertedAmount);
@@ -1135,7 +1097,7 @@ public class EditTransactionCommonFunctions {
                 }
             }
 
-            index = mAccountIdList.indexOf(transactionEntity.getAccountToId());
+            index = mAccountIdList.indexOf(transactionEntity.getToAccountId());
             if (index >= 0) {
                 viewHolder.amountToHeaderTextView.setText(getContext().getString(R.string.deposit_to,
                         this.AccountList.get(index).getName()));
@@ -1161,8 +1123,8 @@ public class EditTransactionCommonFunctions {
      */
     public void resetTransfer() {
         // reset destination account and amount
-        transactionEntity.setAccountToId(Constants.NOT_SET);
-        transactionEntity.setAmountTo(MoneyFactory.fromDouble(0));
+        transactionEntity.setToAccountId(Constants.NOT_SET);
+        transactionEntity.setToAmount(MoneyFactory.fromDouble(0));
     }
 
     public void setSplit(boolean checked) {
@@ -1266,17 +1228,17 @@ public class EditTransactionCommonFunctions {
         Core core = new Core(getContext());
 
         if (isTransfer) {
-            if (transactionEntity.getAccountToId() == Constants.NOT_SET) {
+            if (transactionEntity.getToAccountId() == Constants.NOT_SET) {
                 core.alert(R.string.error_toaccount_not_selected);
                 return false;
             }
-            if (transactionEntity.getAccountToId().equals(transactionEntity.getAccountId())) {
+            if (transactionEntity.getToAccountId().equals(transactionEntity.getAccountId())) {
                 core.alert(R.string.error_transfer_to_same_account);
                 return false;
             }
 
             // Amount To is required and has to be positive.
-            if (this.transactionEntity.getAmountTo().toDouble() < 0) {
+            if (this.transactionEntity.getToAmount().toDouble() < 0) {
                 core.alert(R.string.error_amount_must_be_positive);
                 return false;
             }
@@ -1381,8 +1343,11 @@ public class EditTransactionCommonFunctions {
         loadCategoryName();
 //        displayCategoryName();
 
-        // issue #1961
-        transactionEntity.setNotes(splitTransaction.getNotes());
+        // issue #2380
+        if ( ! splitTransaction.getNotes().isEmpty() ) {
+            // issue #1961
+            transactionEntity.setNotes(splitTransaction.getNotes());
+        }
         displayNotes();
 
         // reset split indicator & display category
@@ -1417,13 +1382,13 @@ public class EditTransactionCommonFunctions {
 
     private boolean areCurrenciesSame() {
         if (transactionEntity.getAccountId() == null) return false;
-        if (transactionEntity.getAccountToId() == null) return false;
+        if (transactionEntity.getToAccountId() == null) return false;
 
         AccountRepository repo = new AccountRepository(getContext());
         Account accountFrom = repo.load(transactionEntity.getAccountId());
         if (accountFrom == null) return false;
 
-        Account accountTo = repo.load(transactionEntity.getAccountToId());
+        Account accountTo = repo.load(transactionEntity.getToAccountId());
         if (accountTo == null) return false;
 
         return accountFrom.getCurrencyId().equals(accountTo.getCurrencyId());
@@ -1435,11 +1400,11 @@ public class EditTransactionCommonFunctions {
     private Money calculateAmountFrom() {
         CurrencyService currencyService = new CurrencyService(getContext());
 
-        return currencyService.doCurrencyExchange(getSourceCurrencyId(), transactionEntity.getAmountTo(),
+        return currencyService.doCurrencyExchange(getSourceCurrencyId(), transactionEntity.getToAmount(),
                 getDestinationCurrencyId());
     }
 
-    private Money calculateAmountTo() {
+    private Money calculateToAmount() {
         CurrencyService currencyService = new CurrencyService(getContext());
 
         return currencyService.doCurrencyExchange(getDestinationCurrencyId(), transactionEntity.getAmount(),
@@ -1466,6 +1431,10 @@ public class EditTransactionCommonFunctions {
             entity.setCategoryId(this.transactionEntity.getCategoryId());
         }
 
+        if (this.transactionEntity.getTagLinks() != null ) {
+            entity.setTagLinks(this.transactionEntity.getTagLinks());
+        }
+
         return entity;
     }
 
@@ -1477,13 +1446,13 @@ public class EditTransactionCommonFunctions {
         displayAmountFormatted(viewHolder.txtAmount, amount, getSourceCurrencyId());
     }
 
-    private void displayAmountTo() {
+    private void displayToAmount() {
         // if the currencies are the same, show only one Amount field.
         int amountToVisibility = areCurrenciesSame() ? View.GONE : View.VISIBLE;
         viewHolder.tableRowAmountTo.setVisibility(amountToVisibility);
 
-        Money amount = transactionEntity.getAmountTo() == null ? MoneyFactory.fromDouble(0) : transactionEntity.getAmountTo();
-        //displayAmountTo(amount);
+        Money amount = transactionEntity.getToAmount() == null ? MoneyFactory.fromDouble(0) : transactionEntity.getToAmount();
+        //displayToAmount(amount);
 
         displayAmountFormatted(viewHolder.txtAmountTo, amount, getDestinationCurrencyId());
     }
@@ -1516,17 +1485,7 @@ public class EditTransactionCommonFunctions {
     }
 
     private ArrayList<Attachment> getAttachments() {
-        if (mAttachments == null) {
-            mAttachments = new ArrayList<>();
-        }
-        return mAttachments;
-    }
-
-    private ArrayList<Taglink> getTaglinks() {
-        if (mTaglinks == null) {
-            mTaglinks = new ArrayList<>();
-        }
-        return mTaglinks;
+        return this.transactionEntity.getAttachments();
     }
 
     private String getUserDateFormat() {
@@ -1596,7 +1555,7 @@ public class EditTransactionCommonFunctions {
         setSplit(false);
 
         // Set the destination account, if not already.
-        if (transactionEntity.getAccountToId() == null || transactionEntity.getAccountToId().equals(Constants.NOT_SET)) {
+        if (transactionEntity.getToAccountId() == null || transactionEntity.getToAccountId().equals(Constants.NOT_SET)) {
             if (mAccountIdList.isEmpty()) {
                 // notify the user and exit.
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
@@ -1609,16 +1568,16 @@ public class EditTransactionCommonFunctions {
                         .show();
                 return;
             } else {
-                transactionEntity.setAccountToId(mAccountIdList.get(0));
+                transactionEntity.setToAccountId(mAccountIdList.get(0));
             }
         }
 
         // calculate AmountTo only if not set previously.
-        if (transactionEntity.getAmountTo().isZero()) {
-            Money amountTo = calculateAmountTo();
-            transactionEntity.setAmountTo(amountTo);
+        if (transactionEntity.getToAmount().isZero()) {
+            Money amountTo = calculateToAmount();
+            transactionEntity.setToAmount(amountTo);
         }
-        displayAmountTo();
+        displayToAmount();
     }
 
     private void resetCategory() {
@@ -1697,10 +1656,10 @@ public class EditTransactionCommonFunctions {
     public void saveTags() {
         // save TagLinks
         TaglinkRepository taglinkRepository = new TaglinkRepository( getContext()) ;
-        if (mTaglinks != null) {
-            taglinkRepository.saveAllFor(transactionEntity.getTransactionModel(), transactionEntity.getId(), mTaglinks);
+        if (transactionEntity.getTagLinks() != null) {
+            taglinkRepository.saveAllFor(transactionEntity.getTransactionModel(), transactionEntity.getId(), transactionEntity.getTagLinks());
         } else {
-            taglinkRepository.deleteForTransaction(transactionEntity.getId());
+            taglinkRepository.deleteForType(transactionEntity.getId(), transactionEntity.getTransactionModel() );
         }
 
     }

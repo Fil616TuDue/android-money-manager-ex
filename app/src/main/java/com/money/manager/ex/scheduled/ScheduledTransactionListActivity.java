@@ -27,7 +27,6 @@ import android.widget.Toast;
 import androidx.fragment.app.FragmentManager;
 
 import com.money.manager.ex.datalayer.TaglinkRepository;
-import com.money.manager.ex.domainmodel.Taglink;
 import com.money.manager.ex.passcode.PasscodeActivity;
 import com.money.manager.ex.R;
 import com.money.manager.ex.common.MmxBaseFragmentActivity;
@@ -36,6 +35,7 @@ import com.money.manager.ex.datalayer.AccountTransactionRepository;
 import com.money.manager.ex.domainmodel.AccountTransaction;
 import com.money.manager.ex.domainmodel.RecurringTransaction;
 import com.money.manager.ex.servicelayer.RecurringTransactionService;
+import com.money.manager.ex.settings.SecuritySettingsFragment;
 import com.money.manager.ex.transactions.CheckingTransactionEditActivity;
 import com.money.manager.ex.transactions.EditTransactionActivityConstants;
 
@@ -67,6 +67,7 @@ public class ScheduledTransactionListActivity
                 // set action and data
                 intent.setAction(PasscodeActivity.INTENT_REQUEST_PASSWORD);
                 intent.putExtra(PasscodeActivity.INTENT_MESSAGE_TEXT, getString(R.string.enter_your_passcode));
+                intent.putExtra(PasscodeActivity.PASSCODE_REQUEST, String.valueOf(SecuritySettingsFragment.REQUEST_LOGIN_PASSCODE)); // passing zero as default value
                 // start activity
                 startActivityForResult(intent, INTENT_REQUEST_PASSCODE);
             }
@@ -102,7 +103,7 @@ public class ScheduledTransactionListActivity
                         AccountTransaction accountTrx = service.getAccountTransactionFromRecurring();
                         accountTransactionRepository.insert(accountTrx);
                         TaglinkRepository taglinkRepository = new TaglinkRepository(this);
-                        taglinkRepository.saveAllFor(accountTrx.getTransactionModel(), accountTrx.getId(), accountTrx.getTags());
+                        taglinkRepository.saveAllFor(accountTrx.getTransactionModel(), accountTrx.getId(), accountTrx.getTagLinks());
                         service.moveNextOccurrence();
                     } else {
                         Intent intent = new Intent(this, CheckingTransactionEditActivity.class);

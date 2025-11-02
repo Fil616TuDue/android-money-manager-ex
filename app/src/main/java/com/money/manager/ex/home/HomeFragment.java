@@ -30,6 +30,7 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.ExpandableListView;
 import android.widget.ImageView;
@@ -37,14 +38,18 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.Lifecycle;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 
-import com.melnykov.fab.FloatingActionButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.money.manager.ex.Constants;
 import com.money.manager.ex.MmexApplication;
 import com.money.manager.ex.R;
@@ -67,7 +72,6 @@ import com.money.manager.ex.datalayer.Select;
 import com.money.manager.ex.home.events.AccountsTotalLoadedEvent;
 import com.money.manager.ex.home.events.RequestAccountFragmentEvent;
 import com.money.manager.ex.home.events.RequestPortfolioFragmentEvent;
-import com.money.manager.ex.home.events.RequestWatchlistFragmentEvent;
 import com.money.manager.ex.home.events.UsernameLoadedEvent;
 import com.money.manager.ex.search.SearchActivity;
 import com.money.manager.ex.servicelayer.AccountService;
@@ -154,12 +158,37 @@ public class HomeFragment
         refreshSettings();
 
         // The fragment is using a custom option in the actionbar menu.
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
 
         // restore number input binaryDialog reference, if any
         if (savedInstanceState != null) {
             this.accountBalancedId = savedInstanceState.getLong(TAG_BALANCE_ACCOUNT);
         }
+    }
+
+    private void setupMenuProviders() {
+        MenuHost menuHost = requireActivity();
+
+        // MenuProvider comune
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                old_onCreateOptionsMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return old_onOptionsItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        // Chiamata al metodo che le classi derivate possono sovrascrivere
+        addCustomMenuProviders(menuHost);
+    }
+
+    // Metodo hook che le classi derivate possono sovrascrivere
+    protected void addCustomMenuProviders(MenuHost menuHost) {
+        // Implementazione di default vuota
     }
 
     @Override
@@ -196,8 +225,26 @@ public class HomeFragment
     @Override
     public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        setupMenuProviders();
 
-        mFloatingActionButton.attachToListView(mExpandableListView);
+        mExpandableListView.setOnScrollListener(new AbsListView.OnScrollListener() {
+            private boolean isFabVisible = true;
+
+            @Override
+            public void onScrollStateChanged(AbsListView view, int scrollState) {
+            }
+
+            @Override
+            public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
+                if (firstVisibleItem > 0 && isFabVisible) {
+                    hideFab();
+                    isFabVisible = false;
+                } else if (firstVisibleItem == 0 && !isFabVisible) {
+                    showFab();
+                    isFabVisible = true;
+                }
+            }
+        });
     }
 
     @Override
@@ -299,8 +346,8 @@ public class HomeFragment
                 double income = 0, expenses = 0;
                 if (data != null) {
                     while (data.moveToNext()) {
-                        expenses = data.getDouble(data.getColumnIndex(IncomeVsExpenseReportEntity.Expenses));
-                        income = data.getDouble(data.getColumnIndex(IncomeVsExpenseReportEntity.Income));
+                        expenses = data.getDouble(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Expenses));
+                        income = data.getDouble(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Income));
                     }
                 }
                 TextView txtIncome = getActivity().findViewById(R.id.textViewIncome);
@@ -344,26 +391,19 @@ public class HomeFragment
 
     // Menu
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void old_onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.home_menu, menu);
-        super.onCreateOptionsMenu(menu, inflater);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(MenuItem item) {
         boolean result = false;
 
         if (item.getItemId() == R.id.menu_search) {
             startActivity(new Intent(getActivity(), SearchActivity.class));
-            result = true;
+            return true;
         }
 
-        if (result) {
-            return true;
-        } else {
-            return super.onOptionsItemSelected(item);
-        }
+            return false;
     }
 
     // End menu.
@@ -437,6 +477,7 @@ public class HomeFragment
         // Investment menu items.
         if (accountType.equals(AccountTypes.INVESTMENT.toString())) {
             menu.add(Menu.NONE, ContextMenuIds.Portfolio.getId(), 0, getString(R.string.portfolio));
+            menu.add(Menu.NONE, ContextMenuIds.CASH_LEDGER.getId(), 0, getString(R.string.cash_ledger));
         }
     }
 
@@ -461,11 +502,14 @@ public class HomeFragment
 
             result = true;
         }
-        if (menuItemTitle.equalsIgnoreCase(getString(R.string.balance_account))) {
+        else if (menuItemTitle.equalsIgnoreCase(getString(R.string.balance_account))) {
             startBalanceAccount(account);
         }
-        if (menuItemTitle.equalsIgnoreCase(getString(R.string.portfolio))) {
+        else if (menuItemTitle.equalsIgnoreCase(getString(R.string.portfolio))) {
             EventBus.getDefault().post(new RequestPortfolioFragmentEvent(accountId));
+        }
+        else if (menuItemTitle.equalsIgnoreCase(getString(R.string.cash_ledger))) {
+            EventBus.getDefault().post(new RequestAccountFragmentEvent(accountId));
         }
 
         return result;
@@ -690,7 +734,7 @@ public class HomeFragment
                 Object event;
 
                 if (accountType.equalsIgnoreCase(AccountTypes.INVESTMENT.toString())) {
-                    event = new RequestWatchlistFragmentEvent(accountId);
+                    event = new RequestPortfolioFragmentEvent(accountId);
                 } else {
                     event = new RequestAccountFragmentEvent(accountId);
                 }
@@ -744,7 +788,7 @@ public class HomeFragment
         for (int i = 0; i < mAccountTypes.size(); i++) {
             // Check saved visibility preferences. Some groups might be collapsed.
             String key = getSettingsKeyFromGroupPosition(i);
-            Boolean expanded = settings.get(key, true);
+            boolean expanded = settings.get(key, true);
 
             if(expanded) {
                 mExpandableListView.expandGroup(i);
@@ -815,10 +859,15 @@ public class HomeFragment
             QueryAccountBills accountTransaction = new QueryAccountBills(getActivity());
             accountTransaction.setValueFromCursor(cursor);
 
+            if (accountTransaction.getAccountType().equalsIgnoreCase(AccountTypes.SHARES.toString())) {
+                continue; // ignore stock account
+            }
+
             double total = accountTransaction.getTotalBaseConvRate();
-            mGrandTotal = mGrandTotal.add(MoneyFactory.fromDouble(total));
             double totalReconciled = accountTransaction.getReconciledBaseConvRate();
-            mGrandReconciled = mGrandReconciled.add(MoneyFactory.fromDouble(totalReconciled));
+
+                mGrandTotal = mGrandTotal.add(MoneyFactory.fromDouble(total));
+                mGrandReconciled = mGrandReconciled.add(MoneyFactory.fromDouble(totalReconciled));
 
             String accountType = accountTransaction.getAccountType().toLowerCase();
             QueryAccountBills totalForType;
@@ -878,6 +927,24 @@ public class HomeFragment
 
         if (txtFooterSummaryReconciled != null) {
             txtFooterSummaryReconciled.setVisibility(mHideReconciled ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private void hideFab() {
+        if (mFloatingActionButton != null) {
+            mFloatingActionButton.animate()
+                    .translationY(mFloatingActionButton.getHeight() + 100) // 移出屏幕底部
+                    .setDuration(300)
+                    .start();
+        }
+    }
+
+    private void showFab() {
+        if (mFloatingActionButton != null) {
+            mFloatingActionButton.animate()
+                    .translationY(0)
+                    .setDuration(300)
+                    .start();
         }
     }
 }

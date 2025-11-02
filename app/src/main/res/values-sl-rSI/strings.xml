@@ -47,7 +47,6 @@
     <!-- preferences -->
     <string name="preferences_general">Splošno</string>
     <string name="preferences_perdatabase">Zbirke podatkovnih baz</string>
-    <string name="preferences_dispaly">Poglej &amp; Čuti</string>
     <string name="preferences_behaviour">Obnašanje</string>
     <string name="base_currency">Osnovna valuta</string>
     <string name="base_currency_changed">Sprememba osnovne valute</string>
@@ -207,7 +206,6 @@
     <string name="current_year">Trenutno leto</string>
     <string name="future_transactions">Prihodnje transakcije</string>
     <string name="show_transaction">Prikaži transakcije</string>
-    <string name="changelog">Nespremenjen</string>
     <string name="transaction_number">Številka transakcije</string>
     <string name="widget_summary">Povzetek</string>
     <string name="widget_all_accounts">Vsi računi</string>
@@ -220,7 +218,6 @@
     <string name="bi_weekly">Dvakrat tedensko</string>
     <string name="monthly">Mesečno</string>
     <string name="bi_monthly">Dvakrat mesečno</string>
-    <string name="quaterly">Četrt</string>
     <string name="half_year">Polletje</string>
     <string name="yearly">Letno</string>
     <string name="four_months">Štiri mesece</string>
@@ -277,7 +274,6 @@
     <string name="no_stock_data">Ni podatkov o zalogi za ta račun.</string>
     <string name="month">Mesec</string>
     <string name="year">Leto</string>
-    <string name="menu_reports">Poročila</string>
     <string name="menu_report_income_vs_expenses">Prihodki proti stroškom</string>
     <string name="total">Skupaj</string>
     <!--<string name="option">Option</string>-->
@@ -328,7 +324,6 @@
     <string name="open_database">Odpri zbirko podatkov</string>
     <string name="synchronization_interval">Interval sihnronizacije</string>
     <string name="summary_synchronization_interval">Kako pogosto naj se sinhronizira?</string>
-    <string name="tips_new_version_dropbox">Od različice 1.2.0 je Money Manager Ex za Android spremenil mehanizem za sinhronizacijo Dropbox. Uporabniki, ki že uporabljajo sinhronizacijo Dropbox, morajo posodobiti konfiguracijo.\nPreverjanje pristnosti in izbor baze podatkov se nahaja v nastavitvah.\nOd različice 1.2.0 lahko Money Manager Ex za Android samodejno sinhronizira bazo podatkov.</string>
     <string name="title_transaction_shown_balance">Prikazuje stanje za vsako transakcijo</string>
     <string name="summary_transaction_shown_balance">Prikazuje stanje za vsako transakcijo. Prikaz ravnovesja lahko aplikacijo upočasni</string>
     <string name="menu_open_database">Odprta zbirka podatkov</string>
@@ -422,7 +417,6 @@
     <string name="montly_last_bussines_day">Meseščno (zadnji delovni dan)</string>
     <!-- languages -->
     <string name="locale_application">Jezik programa</string>
-    <string name="locale_ar">Arabščina</string>
     <string name="transaction_cancel_confirm">Ali ste prepričani, da želite zavreči spremembe?</string>
     <string name="keep_editing">Nadaljuj urejanje</string>
     <string name="discard">Zavreči</string>
@@ -526,7 +520,7 @@
     <string name="add_budget">Dodaj proračun</string>
     <string name="budget_name">Ime proračuna </string>
     <string name="budget_month">Mesec proračuna </string>
-    <string name="copy">Kopiraj</string>
+    <!-- string name="copy">Copy</string -->
     <string name="print">Natisni</string>
     <string name="save_as_html">Shrani kot HTML</string>
     <!-- Currencies -->
@@ -575,4 +569,11 @@
     <!-- Notification Setting -->
     <string name="title_notifications_repeating_transaction"></string>
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Vsi računi</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Nespremenjen</string>
 </resources>

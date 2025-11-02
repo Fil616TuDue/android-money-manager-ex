@@ -47,7 +47,6 @@
     <!-- preferences -->
     <string name="preferences_general">Geral</string>
     <string name="preferences_perdatabase">Per-Banco de dados</string>
-    <string name="preferences_dispaly">Apresentação e Visual</string>
     <string name="preferences_behaviour">Comportamento</string>
     <string name="base_currency">Moeda Base</string>
     <string name="base_currency_changed">Moeda base alterada</string>
@@ -70,6 +69,8 @@
     <string name="sync_on_start">Sincronizar ao iniciar</string>
     <!-- Receive SMS strings -->
     <string name="title_sms_auto_trans">Processar SMS relativa a Transação bancária</string>
+    <string name="revoke_receive_sms_access"></string>
+    <string name="title_sms_trans_status_notification">Notificação de SMS de Estado de Transação</string>
     <!-- account -->
     <string name="account">Conta</string>
     <string name="account_list">Lista de Contas</string>
@@ -200,7 +201,6 @@
     <string name="current_year">Este ano</string>
     <string name="future_transactions">Operações futuras</string>
     <string name="show_transaction">Mostrar Operação</string>
-    <string name="changelog">Registo de Alterações</string>
     <string name="transaction_number">Nº de operação</string>
     <string name="widget_summary">Resumo</string>
     <string name="widget_all_accounts">Todas as Contas</string>
@@ -213,7 +213,6 @@
     <string name="bi_weekly">Quinzenal</string>
     <string name="monthly">Mensal</string>
     <string name="bi_monthly">2 em 2 Meses</string>
-    <string name="quaterly">4 em 4 Meses</string>
     <string name="half_year">6 em 6 meses</string>
     <string name="yearly">Anual</string>
     <string name="four_months">4 Meses</string>
@@ -271,7 +270,6 @@ Toque para marcar a transação como atrasada</string>
     <string name="no_stock_data">Sem dados de títulos disponíveis para esta conta.</string>
     <string name="month">Mês</string>
     <string name="year">Ano</string>
-    <string name="menu_reports">Relatórios</string>
     <string name="menu_report_income_vs_expenses">Receitas vs Despesas</string>
     <string name="total">Total</string>
     <!--<string name="option">Option</string>-->
@@ -322,7 +320,6 @@ Toque para marcar a transação como atrasada</string>
     <string name="open_database">Abrir Banco de dados</string>
     <string name="synchronization_interval">Intervalo de Sincronização</string>
     <string name="summary_synchronization_interval">Quando deve sincronizar?</string>
-    <string name="tips_new_version_dropbox">O motor de sincronização com a Dropbox foi alterado com a versão 1.2.0, Money Manager Ex para Android. Quem já utiliza este sincronismo deve atualizar a configuração.\nA autenticação e a escolha do banco de dados está em \"Configurações\".\nComo na versão 1.2.0, Money Manager Ex para Android sincroniza automaticamente o banco de dados.</string>
     <string name="title_transaction_shown_balance">Mostra o saldo em cada operação</string>
     <string name="summary_transaction_shown_balance">Mostra o saldo em cada operação. A apresentação do saldo pode tornar a aplicação mais lenta</string>
     <string name="menu_open_database">Abrir banco de dados</string>
@@ -411,7 +408,6 @@ Toque para marcar a transação como atrasada</string>
     <string name="montly_last_bussines_day">Mensalmente (último dia útil)</string>
     <!-- languages -->
     <string name="locale_application">Idioma da aplicação</string>
-    <string name="locale_ar">Árabe</string>
     <string name="transaction_cancel_confirm">Pretende descartar as alterações?</string>
     <string name="keep_editing">Manter em edição</string>
     <string name="discard">Descartar</string>
@@ -574,7 +570,7 @@ Toque para marcar a transação como atrasada</string>
     <string name="budget_name">Nome do orçamento</string>
     <string name="budget_year">Orçamento anual</string>
     <string name="budget_month">Orçamento mensal</string>
-    <string name="copy">Cópia</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">O app vai fechar para aplicar as alterações. Por favor reinicie.</string>
     <string name="print">Imprimir</string>
     <string name="min_19">Precisa de ter pelo menos o Android 4.4 para poder imprimir o documento.</string>
@@ -686,4 +682,11 @@ Toque para marcar a transação como atrasada</string>
     <string name="shares_accounts">Contas de Acções</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Todas as Contas</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Registo de Alterações</string>
 </resources>

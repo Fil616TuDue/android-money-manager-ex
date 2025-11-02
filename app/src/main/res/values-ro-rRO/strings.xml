@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Setări Generale</string>
     <string name="preferences_perdatabase">Per-Baza de date</string>
-    <string name="preferences_dispaly">Privește &amp; Simte</string>
     <string name="preferences_behaviour">Comportament</string>
     <string name="base_currency">Moneda de bază</string>
     <string name="base_currency_changed">Moneda de bază a fost modificată</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Anul curent</string>
     <string name="future_transactions">Tranzacţii viitoare</string>
     <string name="show_transaction">Arată tranzacţia</string>
-    <string name="changelog">Jurnalul modificărilor</string>
     <string name="transaction_number">Numărul tranzacţiei</string>
     <string name="widget_summary">Sumar</string>
     <string name="widget_all_accounts">Toate conturile</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">Bi-săptămânal</string>
     <string name="monthly">Lunar</string>
     <string name="bi_monthly">Bi-lunar</string>
-    <string name="quaterly">Trimestrial</string>
     <string name="half_year">Semestrial</string>
     <string name="yearly">Anual</string>
     <string name="four_months">Patru-Luni</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">Nu există date disponibile despre acțiuni pentru acest cont.</string>
     <string name="month">Luna</string>
     <string name="year">Anul</string>
-    <string name="menu_reports">Rapoarte</string>
     <string name="menu_report_income_vs_expenses">Venituri Vs Cheltuieli</string>
     <string name="total">Total</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">Deschide baza de date</string>
     <string name="synchronization_interval">Interval de sincronizare</string>
     <string name="summary_synchronization_interval">Cât de des să sincronizez?</string>
-    <string name="tips_new_version_dropbox">Începând cu versiunea 1.2.0 a Money Manager Ex pentru Android s-a schimbat managementul sincronizării cu Dropbox. Utilizatorii care deja folosesc sincronizarea cu Dropbox trebuie să reconfigureze setările.\n Configurarea sincronizării cu Dropbox și selectarea bazei de date este localizată în setări.\n Începând cu versiunea 1.2.0 a Money Manager Ex pentru Android sincronizarea se poate face automat în baza de date cu Dropbox</string>
     <string name="title_transaction_shown_balance">Afișează soldul pentru fiecare tranzacție</string>
     <string name="summary_transaction_shown_balance">Afișează soldul pentru fiecare tranzacție. Afișarea soldului poate încetini aplicația</string>
     <string name="menu_open_database">Deschide baza de date</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">Lunar (ultima zi lucrătoare)</string>
     <!-- languages -->
     <string name="locale_application">Limba Aplicației</string>
-    <string name="locale_ar">Arabic</string>
     <string name="transaction_cancel_confirm">Eşti sigur ca vrei să renunți la toate modificările?</string>
     <string name="keep_editing">Continuă să editezi</string>
     <string name="discard">Anulează</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">Nume buget</string>
     <string name="budget_year">Anul bugetar</string>
     <string name="budget_month">Lună buget</string>
-    <string name="copy">Copie</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Aplicația se va închide pentru aplicarea schimbărilor. Vă rugăm să o reporniți.</string>
     <string name="print">Imprimă</string>
     <string name="min_19">Aveți nevoie de cel puțin Android 4.4 pentru a putea imprima documentul.</string>
@@ -610,4 +604,11 @@
     <string name="per_database_settings">Per-Baza de date</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Toate conturile</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Jurnalul modificărilor</string>
 </resources>

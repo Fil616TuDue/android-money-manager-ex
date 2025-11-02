@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Pangkalahatan</string>
     <string name="preferences_perdatabase">Kada-Database</string>
-    <string name="preferences_dispaly">Itsura &amp; Pakiramdam</string>
     <string name="preferences_behaviour">Katangian</string>
     <string name="base_currency">Base currency</string>
     <string name="base_currency_changed">Ngbago ang base currency</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Kasulukuyang taon</string>
     <string name="future_transactions">Hinaharap na transaksyon</string>
     <string name="show_transaction">Ipakita ang transaksyon</string>
-    <string name="changelog">Changelog</string>
     <string name="transaction_number">Numero ng transaksyon</string>
     <string name="widget_summary">Buod</string>
     <string name="widget_all_accounts">Lahat ng mga account</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">Dalawa kada linggo</string>
     <string name="monthly">Kada-buwan</string>
     <string name="bi_monthly">Dalawa kada buwan</string>
-    <string name="quaterly">Kada apat na buwan</string>
     <string name="half_year">Kada kalahating taon</string>
     <string name="yearly">Taon-taon</string>
     <string name="four_months">Apat na buwan</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">Walang stock na datos ang magagamit para sa akawnt na ito.</string>
     <string name="month">Buwan</string>
     <string name="year">Taon</string>
-    <string name="menu_reports">Mga report</string>
     <string name="menu_report_income_vs_expenses">Kita Vs Gastos</string>
     <string name="total">Kabuuan</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">Buksan ang Database</string>
     <string name="synchronization_interval">Agwat ng synchronization</string>
     <string name="summary_synchronization_interval">Gaano kadalas mag-synchronize?</string>
-    <string name="tips_new_version_dropbox">Sa bersyong 1.2.0, ang Money Manager Ex para sa Android ay nag-iba ng Dropbox na synchronization engine. Ang mga tagagamit na gumagamit na ng Dropbox sync ay kinaakailangang magbago ng kompigyurasyon.\nAng pagpapatunay at seleksyon ng mga database ay matatagpuan sa Settings.\nSa bersyong 1.2.0, ang Money Manager Ex para sa Android ay automatikong magsi-synchronize sa database.</string>
     <string name="title_transaction_shown_balance">Nagpapakita ng balanse sa bawat transaksyon</string>
     <string name="summary_transaction_shown_balance">Nagpapakita ng balanse sa bawat transaksyon.. Ang pagpapakita ng balanse ay maaring magpapahina ng aplikasyon</string>
     <string name="menu_open_database">Buksan ang database</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">Buwan buwan (huling araw ng pagtatrabaho)</string>
     <!-- languages -->
     <string name="locale_application">Lingwahe ng Aplikasyon</string>
-    <string name="locale_ar">Arabiko</string>
     <string name="transaction_cancel_confirm">Sigurado ka bang gusto mong isawala ang mga binago?</string>
     <string name="keep_editing">Patuloy na mag-edit</string>
     <string name="discard">Itapon</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">Pangalan ng Badyet</string>
     <string name="budget_year">Badyet ng Taon</string>
     <string name="budget_month">Badyet ng Buwan</string>
-    <string name="copy">Kopyahin</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Ang app ay magsasara na upang ilapat ang mga pagbabago. Mangyari lamang na mag-restart.</string>
     <string name="print">Ispis</string>
     <string name="min_19">Kailangan mo ng hindi bababa sa Android 4.4 upang ma-print ang dokumento.</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">Mga Shares na Account</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Lahat ng mga account</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Changelog</string>
 </resources>

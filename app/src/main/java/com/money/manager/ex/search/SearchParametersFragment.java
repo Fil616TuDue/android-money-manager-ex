@@ -36,8 +36,12 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 
 import com.mikepenz.google_material_typeface_library.GoogleMaterial;
 import com.money.manager.ex.Constants;
@@ -57,13 +61,13 @@ import com.money.manager.ex.database.QueryAllData;
 import com.money.manager.ex.database.WhereStatementGenerator;
 import com.money.manager.ex.domainmodel.Account;
 import com.money.manager.ex.domainmodel.Currency;
-import com.money.manager.ex.domainmodel.SplitCategory;
 import com.money.manager.ex.servicelayer.AccountService;
 import com.money.manager.ex.settings.AppSettings;
 import com.money.manager.ex.settings.LookAndFeelSettings;
 import com.money.manager.ex.tag.TagActivity;
 import com.money.manager.ex.utils.MmxDate;
 import com.money.manager.ex.utils.MmxDateTimeUtils;
+import com.money.manager.ex.utils.TransactionColorUtils;
 
 import org.parceler.Parcels;
 
@@ -123,16 +127,42 @@ public class SearchParametersFragment
 
         MmexApplication.getApp().iocComponent.inject(this);
 
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
 
         if (getSearchParameters() == null) {
             setSearchParameters(new SearchParameters());
         }
     }
 
+    private void setupMenuProviders() {
+        MenuHost menuHost = requireActivity();
+
+        // MenuProvider comune
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                old_onCreateOptionsMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return old_onOptionsItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        // Chiamata al metodo che le classi derivate possono sovrascrivere
+        addCustomMenuProviders(menuHost);
+    }
+
+    // Metodo hook che le classi derivate possono sovrascrivere
+    protected void addCustomMenuProviders(MenuHost menuHost) {
+        // Implementazione di default vuota
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         if (container == null) return null;
+        setupMenuProviders();
 
         View view = inflater.inflate(R.layout.search_parameters_fragment, container, false);
 
@@ -173,7 +203,7 @@ public class SearchParametersFragment
             for (Currency currency : mCurrencies) {
                 if (currency != null) {
                     mCurrencySymbolList.add(currency.getCode());
-                    mCurrencyIdList.add(currency.getCurrencyId());
+                    mCurrencyIdList.add(currency.getId());
                 } else {
                     mCurrencySymbolList.add("");
                     mCurrencyIdList.add(Constants.NOT_SET);
@@ -200,7 +230,7 @@ public class SearchParametersFragment
             }
         });
 
-        //Payee
+        //tag
         viewHolder.txtSelectTag.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -267,8 +297,6 @@ public class SearchParametersFragment
                 CategorySub categorySub = new CategorySub();
                 categorySub.categId = data.getLongExtra(CategoryListActivity.INTENT_RESULT_CATEGID, Constants.NOT_SET);
                 categorySub.categName = data.getStringExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME);
-                categorySub.subCategId = data.getLongExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGID, Constants.NOT_SET);
-                categorySub.subCategName = data.getStringExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGNAME);
                 //update into button
                 displayCategory(categorySub);
                 break;
@@ -305,8 +333,7 @@ public class SearchParametersFragment
         savedInstanceState.putParcelable(KEY_SEARCH_CRITERIA, Parcels.wrap(searchParameters));
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void old_onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         UIHelper ui = new UIHelper(getActivity());
 
         // 'Reset' toolbar item
@@ -315,17 +342,15 @@ public class SearchParametersFragment
         item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         item.setIcon(ui.getIcon(GoogleMaterial.Icon.gmd_clear));
 
-        super.onCreateOptionsMenu(menu,inflater);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.clearMenuItem) {
             setSearchParameters(new SearchParameters());
             displaySearchCriteria();
             return true;
         }
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     /*
@@ -489,16 +514,8 @@ public class SearchParametersFragment
         // category
 
         if (searchParameters.category != null) {
-            // Issue 1532 need to check subcategory first
-            long categId;
-            if  ( searchParameters.category.subCategId > 0 ) {
-                categId = searchParameters.category.subCategId;
-            } else {
-                categId = searchParameters.category.categId;
-            }
+            long categId = searchParameters.category.categId;
             // Category. Also check the splits.
-
-            // todo add search in sub category if flag is on
             if (searchParameters.searchSubCategory) {
                 // build where also for sub category
                 String whereSubCategory = null;
@@ -540,6 +557,11 @@ public class SearchParametersFragment
         // tag
         if (searchParameters.tagId != null) {
             where.addStatement(QueryAllData.TAGS + " LIKE '%" + searchParameters.tagName +"%'");
+        }
+
+        // color
+        if (searchParameters.color > 0) {
+            where.addStatement(QueryAllData.COLOR, "=", searchParameters.color);
         }
 
         return where.getWhere();
@@ -686,8 +708,7 @@ public class SearchParametersFragment
             txtSelectCategory.setText("");
             txtSelectCategory.setTag(null);
         } else {
-            txtSelectCategory.setText(categorySub.categName +
-                    (!TextUtils.isEmpty(categorySub.subCategName) ? " : " + categorySub.subCategName : ""));
+            txtSelectCategory.setText(categorySub.categName);
             txtSelectCategory.setTag(categorySub);
         }
     }
@@ -753,6 +774,15 @@ public class SearchParametersFragment
         viewHolder.txtTransNumber.setText(searchParameters.transactionNumber);
         // Notes
         txtNotes.setText(searchParameters.notes);
+
+        // color
+        TransactionColorUtils tsc = new TransactionColorUtils(getContext());
+        tsc.initColorControls(viewHolder.viewTextColor,
+                searchParameters.color,
+                color -> {
+                    searchParameters.color = color;
+                });
+
     }
 
     private void initializeUiControlVariables(View view) {

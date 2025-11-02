@@ -28,6 +28,8 @@ import com.money.manager.ex.database.ITransactionEntity;
 
 import org.parceler.Parcel;
 
+import java.util.ArrayList;
+
 import info.javaperformance.money.Money;
 import info.javaperformance.money.MoneyFactory;
 
@@ -47,6 +49,8 @@ public class SplitRecurringCategory
     public static final String SUBCATEGID = "SUBCATEGID";
     public static final String SPLITTRANSAMOUNT = "SPLITTRANSAMOUNT";
     public static final String NOTES = "NOTES";
+
+    private ArrayList<TagLink> tagLinks = null;
 
     public static SplitRecurringCategory create(long transactionId, long categoryId,
                                                 TransactionTypes parentTransactionType, Money amount, String notes) {
@@ -69,6 +73,11 @@ public class SplitRecurringCategory
     }
 
     TransactionTypes transactionType;
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return SPLITTRANSID;  // This returns the column name
+    }
 
     @Override
     public Long getId() {
@@ -155,5 +164,20 @@ public class SplitRecurringCategory
         if (value != currentType) {
             this.setAmount(this.getAmount().negate());
         }
+    }
+
+    @Override
+    public void setTagLinks(ArrayList<TagLink> tags) {
+        tagLinks = tags;
+    }
+
+    @Override
+    public ArrayList<TagLink> getTagLinks() {
+        return tagLinks;
+    }
+
+    @Override
+    public RefType getTransactionModel() {
+        return RefType.RECURRING_TRANSACTION_SPLIT;
     }
 }

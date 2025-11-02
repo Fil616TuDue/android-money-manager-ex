@@ -33,6 +33,7 @@ import android.widget.AdapterView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.loader.app.LoaderManager;
@@ -79,6 +80,7 @@ public class ScheduledTransactionListFragment
     private static final int REQUEST_ADD_REPEATING_TRANSACTION = 1001;
     private static final int REQUEST_ADD_TRANSACTION = 1002;
     private static final int REQUEST_EDIT_REPEATING_TRANSACTION = 1003;
+    private static final int REQUEST_COPY_TRANSACTION = 1004;
 
     private static final int ID_LOADER_REPEATING = 0;
 
@@ -98,7 +100,7 @@ public class ScheduledTransactionListFragment
         mBillDeposits = new QueryBillDeposits(getActivity());
         // set list view
         setEmptyText(getActivity().getResources().getString(R.string.repeating_empty_transaction));
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
         registerForContextMenu(getListView());
         getListView().setChoiceMode(ListView.CHOICE_MODE_SINGLE);
         UIHelper uiHelper = new UIHelper(getActivity());
@@ -109,9 +111,7 @@ public class ScheduledTransactionListFragment
         getLoaderManager().initLoader(ID_LOADER_REPEATING, null, this);
 
         // show floating button.
-        setFloatingActionButtonVisible(true);
-        attachFloatingActionButtonToListView();
-
+        setFabVisible(true);
     }
 
     @Override
@@ -120,7 +120,7 @@ public class ScheduledTransactionListFragment
 
         MmexApplication.getApp().iocComponent.inject(this);
 
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
         Intent i = getActivity().getParentActivityIntent();
     }
 
@@ -133,8 +133,8 @@ public class ScheduledTransactionListFragment
     // Menu
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
 
 //        MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.menu_item_calendar, menu);
@@ -146,12 +146,12 @@ public class ScheduledTransactionListFragment
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
         // handle calendar
         if (item.getItemId() == R.id.menuCalendar) {
             showCaldroidFragment();
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
     }
 
     @Override
@@ -188,8 +188,12 @@ public class ScheduledTransactionListFragment
             handler.showMessage("no context menu info");
             return false;
         }
-        AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) menuInfo;
-
+        AdapterView.AdapterContextMenuInfo info;
+        try {
+            info = (AdapterView.AdapterContextMenuInfo) menuInfo;
+        } catch ( Exception e ) {
+            return  false;
+        }
         int menuItemId = item.getItemId();
         long scheduledTransactionId = info.id;
 
@@ -204,6 +208,10 @@ public class ScheduledTransactionListFragment
 
             case R.id.menu_edit:
                 startRecurringTransactionEditActivity(scheduledTransactionId, REQUEST_EDIT_REPEATING_TRANSACTION);
+                break;
+
+            case R.id.menu_duplicate_transactions:
+                startRecurringTransactionEditActivity(scheduledTransactionId, REQUEST_COPY_TRANSACTION);
                 break;
 
             case R.id.menu_delete:
@@ -256,7 +264,7 @@ public class ScheduledTransactionListFragment
             if (isResumed()) {
                 setListShown(true);
                 if (data.getCount() <= 0 && getFloatingActionButton() != null)
-                    getFloatingActionButton().show(true);
+                    setFabVisible(true);
             } else {
                 setListShownNoAnimation(true);
             }
@@ -453,7 +461,11 @@ public class ScheduledTransactionListFragment
         // check transId not null
         if (billDepositsId != null) {
             intent.putExtra(ScheduledTransactionEditActivity.KEY_BILL_DEPOSITS_ID, billDepositsId);
-            intent.setAction(Intent.ACTION_EDIT);
+            if (purposeCode == REQUEST_COPY_TRANSACTION) {
+                intent.setAction(Intent.ACTION_INSERT);
+            } else {
+                intent.setAction(Intent.ACTION_EDIT);
+            }
         } else {
             intent.setAction(Intent.ACTION_INSERT);
         }

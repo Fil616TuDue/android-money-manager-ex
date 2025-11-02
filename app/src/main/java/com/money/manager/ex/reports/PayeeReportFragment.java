@@ -23,6 +23,7 @@ import android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -33,6 +34,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.money.manager.ex.R;
+import com.money.manager.ex.account.AccountTypes;
 import com.money.manager.ex.core.UIHelper;
 import com.money.manager.ex.currency.CurrencyService;
 import com.money.manager.ex.database.QueryMobileData;
@@ -44,6 +46,7 @@ import org.parceler.Parcels;
 
 import java.util.ArrayList;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.loader.content.Loader;
@@ -63,6 +66,8 @@ public class PayeeReportFragment
         setListAdapter(null);
         setSearchMenuVisible(true);
 
+        // disable fab issue #2504
+        setFabVisible(false);
         //create header view
         mHeaderListView = (LinearLayout) addListViewHeaderFooter(R.layout.item_generic_report_2_columns);
         TextView txtColumn1 = mHeaderListView.findViewById(R.id.textViewColumn1);
@@ -136,7 +141,7 @@ public class PayeeReportFragment
             //parse cursor for calculate total
             double totalAmount = 0;
             while (data.moveToNext()) {
-                totalAmount += data.getDouble(data.getColumnIndex("TOTAL"));
+                totalAmount += data.getDouble(data.getColumnIndexOrThrow("TOTAL"));
             }
 
             CurrencyService currencyService = new CurrencyService(getContext());
@@ -151,7 +156,7 @@ public class PayeeReportFragment
             }
             // handler to show chart
             if (((PayeesReportActivity) getActivity()).mIsDualPanel) {
-                Handler handler = new Handler();
+                Handler handler = new Handler(Looper.getMainLooper());
                 handler.postDelayed(() -> showChart(), 1000);
             }
         }
@@ -166,7 +171,12 @@ public class PayeeReportFragment
                 QueryMobileData.PAYEEID, QueryMobileData.PAYEENAME,
                 "SUM(" + QueryMobileData.AmountBaseConvRate + ") AS TOTAL"};
         String selection = QueryMobileData.Status + "<>'V' AND " +
-                QueryMobileData.TransactionType + " IN ('Withdrawal', 'Deposit')";
+                QueryMobileData.TransactionType + " IN ('Withdrawal', 'Deposit')"
+// ignore Stock Movement
+                + " AND " +
+                QueryMobileData.ACCOUNTTYPE + "<>'"+ AccountTypes.SHARES.toString()  +"' AND " +
+                QueryMobileData.TOACCOUNTTYPE + "<>'"+ AccountTypes.SHARES.toString() +"'" ;
+
         if (!TextUtils.isEmpty(whereClause)) {
             selection += " AND " + whereClause;
         }
@@ -181,8 +191,8 @@ public class PayeeReportFragment
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
 
         // pie chart
         MenuItem itemChart = menu.findItem(R.id.menu_chart);
@@ -194,12 +204,12 @@ public class PayeeReportFragment
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_chart) {
             showChart();
             return true;
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
     }
 
     public void showChart() {
@@ -213,9 +223,9 @@ public class PayeeReportFragment
         while (!cursor.isAfterLast()) {
             ValuePieEntry item = new ValuePieEntry();
             // total
-            double total = Math.abs(cursor.getDouble(cursor.getColumnIndex("TOTAL")));
-            if (!TextUtils.isEmpty(cursor.getString(cursor.getColumnIndex(QueryMobileData.PAYEENAME)))) {
-                item.setText(cursor.getString(cursor.getColumnIndex(QueryMobileData.PAYEENAME)));
+            double total = Math.abs(cursor.getDouble(cursor.getColumnIndexOrThrow("TOTAL")));
+            if (!TextUtils.isEmpty(cursor.getString(cursor.getColumnIndexOrThrow(QueryMobileData.PAYEENAME)))) {
+                item.setText(cursor.getString(cursor.getColumnIndexOrThrow(QueryMobileData.PAYEENAME)));
             } else {
                 item.setText(getString(R.string.empty_payee));
             }
@@ -290,7 +300,7 @@ public class PayeeReportFragment
         Cursor cursor = (Cursor) item;
         Payee payee = new Payee();
         /*for (String col : cursor.getColumnNames()) {
-            long idx = cursor.getColumnIndex(col);
+            long idx = cursor.getColumnIndexOrThrow(col);
             Log.d("PayeeReportFragment", " Name " + col + "\t Type " + cursor.getType(idx) + "\t Value " + cursor.getString(idx));
         }*/
 //        payee.loadFromCursor(cursor);

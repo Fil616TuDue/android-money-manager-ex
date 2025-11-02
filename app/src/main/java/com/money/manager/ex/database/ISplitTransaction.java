@@ -19,6 +19,10 @@ package com.money.manager.ex.database;
 
 import com.money.manager.ex.core.TransactionTypes;
 import com.money.manager.ex.datalayer.IEntity;
+import com.money.manager.ex.domainmodel.RefType;
+import com.money.manager.ex.domainmodel.TagLink;
+
+import java.util.ArrayList;
 
 import info.javaperformance.money.Money;
 
@@ -46,4 +50,9 @@ public interface ISplitTransaction
 
     TransactionTypes getTransactionType(TransactionTypes parentTransactionType);
     void setTransactionType(TransactionTypes value, TransactionTypes parentTransactionType);
+
+    void setTagLinks(ArrayList<TagLink> tags);
+    ArrayList<TagLink> getTagLinks();
+
+    RefType getTransactionModel();
 }

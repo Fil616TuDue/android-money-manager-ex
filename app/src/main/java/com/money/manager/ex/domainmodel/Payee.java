@@ -41,12 +41,9 @@ public class Payee
         super(contentValues);
     }
 
-    public Long getId() {
-        return getLong(PAYEEID);
-    }
-
-    public void setId(Long value) {
-        setLong(Payee.PAYEEID, value);
+    @Override
+    public String getPrimaryKeyColumn() {
+        return PAYEEID;  // This returns the column name
     }
 
     public String getName() {
@@ -68,4 +65,10 @@ public class Payee
     public boolean hasCategory() {
         return this.getCategoryId() != null && this.getCategoryId() != Constants.NOT_SET;
     }
+
+    public Boolean getActive() {
+        return getLong(ACTIVE) == null || getLong(ACTIVE) != 0L;
+    }
+    public void setActive(Boolean value) { setLong(ACTIVE, value ? 1L : 0L); }
+
 }

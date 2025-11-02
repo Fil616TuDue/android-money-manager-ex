@@ -55,7 +55,6 @@ import org.parceler.ParcelClass;
 import org.parceler.ParcelClasses;
 
 import java.util.Locale;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import info.javaperformance.money.Money;
@@ -222,7 +221,14 @@ public class MmexApplication
 
         if(!TextUtils.isEmpty(language)) {
             try {
-                locale = new Locale(language);
+//                locale = new Locale(language);
+                String[] langpart = language.split("_");
+                if (langpart.length == 3)
+                    locale = new Locale(langpart[0], langpart[1], langpart[2]);
+                else if (langpart.length == 2)
+                    locale = new Locale(langpart[0], langpart[1]);
+                else
+                    locale = new Locale(langpart[0]);
             } catch (Exception e) {
                 Timber.e(e, "parsing locale: %s", language);
             }
@@ -231,7 +237,7 @@ public class MmexApplication
         // in case the above failed
         if (locale == null) {
             // use the default locale.
-            locale = context.getResources().getConfiguration().locale;
+            locale = context.getResources().getConfiguration().getLocales().get(0);
         }
         if (locale == null) {
             locale = Locale.getDefault();
@@ -328,7 +334,7 @@ public class MmexApplication
 
         // calculate summary
         while (cursor.moveToNext()) {
-            curTotal = curTotal + cursor.getDouble(cursor.getColumnIndex(QueryAccountBills.TOTALBASECONVRATE));
+            curTotal = curTotal + cursor.getDouble(cursor.getColumnIndexOrThrow(QueryAccountBills.TOTALBASECONVRATE));
         }
         cursor.close();
 

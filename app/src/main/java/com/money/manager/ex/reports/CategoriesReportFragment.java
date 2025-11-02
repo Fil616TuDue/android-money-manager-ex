@@ -24,6 +24,7 @@ import android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -34,6 +35,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.money.manager.ex.R;
+import com.money.manager.ex.account.AccountTypes;
 import com.money.manager.ex.core.TransactionTypes;
 import com.money.manager.ex.core.UIHelper;
 import com.money.manager.ex.currency.CurrencyService;
@@ -46,8 +48,12 @@ import org.parceler.Parcels;
 
 import java.util.ArrayList;
 
+import androidx.annotation.NonNull;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 import androidx.loader.content.Loader;
 import info.javaperformance.money.Money;
 import info.javaperformance.money.MoneyFactory;
@@ -65,6 +71,9 @@ public class CategoriesReportFragment
     public void onActivityCreated(Bundle savedInstanceState) {
         setListAdapter(null);
         setSearchMenuVisible(true);
+
+        // disable fab issue #2504
+        setFabVisible(false);
 
         //create header view
         LinearLayout mListViewHeader = (LinearLayout) addListViewHeaderFooter(R.layout.item_generic_report_2_columns);
@@ -99,9 +108,24 @@ public class CategoriesReportFragment
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    protected void addCustomMenuProviders(MenuHost menuHost) {
+        super.addCustomMenuProviders(menuHost);
+        // add menu
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                old_onCreateOptionsMenu(menu, menuInflater);
+            }
 
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return old_onOptionsItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
         // pie chart
         MenuItem itemChart = menu.findItem(R.id.menu_chart);
         if (itemChart != null) {
@@ -111,47 +135,8 @@ public class CategoriesReportFragment
         }
     }
 
-    // Loader
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-        super.onLoadFinished(loader, data);
-
-        if (loader.getId() == ID_LOADER) {//parse cursor for calculate total
-            if (data == null) return;
-
-            // move to first record #1539
-            data.moveToPosition(-1);
-
-            CurrencyService currencyService = new CurrencyService(getActivity().getApplicationContext());
-
-            Money totalAmount = MoneyFactory.fromString("0");
-            while (data.moveToNext()) {
-                String totalRow = data.getString(data.getColumnIndex("TOTAL"));
-                if (!TextUtils.isEmpty(totalRow)) {
-                    totalAmount = totalAmount.add(MoneyFactory.fromString(totalRow));
-                } else {
-                    new UIHelper(getActivity()).showToast("reading total");
-                }
-            }
-            TextView txtColumn2 = mListViewFooter.findViewById(R.id.textViewColumn2);
-            txtColumn2.setText(currencyService.getBaseCurrencyFormatted(totalAmount));
-
-            // solved bug chart
-            if (data.getCount() > 0) {
-                getListView().removeFooterView(mListViewFooter);
-                getListView().addFooterView(mListViewFooter);
-            }
-
-            if (((CategoriesReportActivity) getActivity()).mIsDualPanel) {
-                Handler handler = new Handler();
-                handler.postDelayed(() -> showChart(), 1000);
-            }
-        }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_chart) {
             showChart();
         }
@@ -170,7 +155,47 @@ public class CategoriesReportFragment
             //starts loader
             startLoader(args);
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
+    }
+
+
+    // Loader
+
+    @Override
+    public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
+        super.onLoadFinished(loader, data);
+
+        if (loader.getId() == ID_LOADER) {//parse cursor for calculate total
+            if (data == null) return;
+
+            // move to first record #1539
+            data.moveToPosition(-1);
+
+            CurrencyService currencyService = new CurrencyService(getActivity().getApplicationContext());
+
+            Money totalAmount = MoneyFactory.fromString("0");
+            while (data.moveToNext()) {
+                String totalRow = data.getString(data.getColumnIndexOrThrow("TOTAL"));
+                if (!TextUtils.isEmpty(totalRow)) {
+                    totalAmount = totalAmount.add(MoneyFactory.fromString(totalRow));
+                } else {
+                    new UIHelper(getActivity()).showToast("reading total");
+                }
+            }
+            TextView txtColumn2 = mListViewFooter.findViewById(R.id.textViewColumn2);
+            txtColumn2.setText(currencyService.getBaseCurrencyFormatted(totalAmount));
+
+            // solved bug chart
+            if (data.getCount() > 0) {
+                getListView().removeFooterView(mListViewFooter);
+                getListView().addFooterView(mListViewFooter);
+            }
+
+            if (((CategoriesReportActivity) getActivity()).mIsDualPanel) {
+                Handler handler = new Handler(Looper.getMainLooper());
+                handler.postDelayed(() -> showChart(), 1000);
+            }
+        }
     }
 
     @Override
@@ -193,8 +218,7 @@ public class CategoriesReportFragment
             whereClause = "/** */";
         }
         // use token to replace criteria
-        whereClause += "(" + QueryMobileData.Category + " Like '%" + newText + "%' OR " +
-                QueryMobileData.Subcategory + " Like '%" + newText + "%')/** */";
+        whereClause += "(" + QueryMobileData.Category + " Like '%" + newText + "%')";
 
         //create arguments
         Bundle args = new Bundle();
@@ -213,20 +237,21 @@ public class CategoriesReportFragment
         String[] projectionIn = new String[]{
             "ID AS _id", // this does not fetch anything, unfortunately.
             QueryMobileData.CATEGID, QueryMobileData.Category,
-            QueryMobileData.SubcategID, QueryMobileData.Subcategory,
-                QueryMobileData.CategoryFullName,
             "SUM(" + QueryMobileData.AmountBaseConvRate + ") AS TOTAL"
         };
 
         String selection = QueryMobileData.Status + "<>'V' AND " +
-            QueryMobileData.TransactionType + " IN ('Withdrawal', 'Deposit')";
+            QueryMobileData.TransactionType + " IN ('Withdrawal', 'Deposit')" +
+// ignore Stock Movement
+                " AND " +
+                QueryMobileData.ACCOUNTTYPE + "<>'"+ AccountTypes.SHARES.toString()  +"' AND " +
+                QueryMobileData.TOACCOUNTTYPE + "<>'"+ AccountTypes.SHARES.toString() +"'" ;
         if (!TextUtils.isEmpty(whereClause)) {
             selection += " AND " + whereClause;
         }
 
-        String groupBy = QueryMobileData.CATEGID + ", " + QueryMobileData.Category + ", " +
-                QueryMobileData.SubcategID + ", " + QueryMobileData.Subcategory
-                + ',' + QueryMobileData.CategoryFullName;
+
+        String groupBy = QueryMobileData.CATEGID + ", " + QueryMobileData.Category;
 
         String having = null;
         if (!TextUtils.isEmpty(((CategoriesReportActivity) getActivity()).mFilter)) {
@@ -239,7 +264,7 @@ public class CategoriesReportFragment
         }
 
         // String sortOrder = QueryMobileData.Category + ", " + QueryMobileData.Subcategory;
-        String sortOrder = QueryMobileData.CategoryFullName;
+        String sortOrder = QueryMobileData.Category;
 
         //compose builder
         builder.setTables(mobileData.getSource());
@@ -299,12 +324,9 @@ public class CategoriesReportFragment
         // process cursor
         while (cursor.moveToNext()) {
             ValuePieEntry item = new ValuePieEntry();
-            String category = cursor.getString(cursor.getColumnIndex(QueryMobileData.Category));
-            if (!TextUtils.isEmpty(cursor.getString(cursor.getColumnIndex(QueryMobileData.Subcategory)))) {
-                category += " : " + cursor.getString(cursor.getColumnIndex(QueryMobileData.Subcategory));
-            }
+            String category = cursor.getString(cursor.getColumnIndexOrThrow(QueryMobileData.Category));
             // total
-            double total = Math.abs(cursor.getDouble(cursor.getColumnIndex("TOTAL")));
+            double total = Math.abs(cursor.getDouble(cursor.getColumnIndexOrThrow("TOTAL")));
             // check if category is empty
             if (TextUtils.isEmpty(category)) {
                 category = getString(R.string.empty_category);
@@ -356,14 +378,10 @@ public class CategoriesReportFragment
         ContentValues values = new ContentValues();
         DatabaseUtils.cursorLongToContentValues(cursor, QueryMobileData.CATEGID, values);
         DatabaseUtils.cursorStringToContentValues(cursor, QueryMobileData.Category, values);
-        DatabaseUtils.cursorLongToContentValues(cursor, QueryMobileData.SubcategID, values);
-        DatabaseUtils.cursorStringToContentValues(cursor, QueryMobileData.Subcategory, values);
 
         CategorySub result = new CategorySub();
         result.categId = values.getAsLong(QueryMobileData.CATEGID);
         result.categName = values.getAsString(QueryMobileData.Category);
-        result.subCategId = values.getAsLong(QueryMobileData.SubcategID);
-        result.subCategName = values.getAsString(QueryMobileData.Subcategory);
         return result;
     }
 

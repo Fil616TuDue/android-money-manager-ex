@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">General</string>
     <string name="preferences_perdatabase">Kada-Datos</string>
-    <string name="preferences_dispaly">Hitsura &amp; Pakiramdam</string>
     <string name="preferences_behaviour">Pag-uugali</string>
     <string name="base_currency">Base currency</string>
     <string name="base_currency_changed">Base currency ay nagbago</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Kasalukuyang taon</string>
     <string name="future_transactions">Mga transaksyon sa hinaharap</string>
     <string name="show_transaction">Magpakita ng transaksyon</string>
-    <string name="changelog">Listahan ng mga nabago</string>
     <string name="transaction_number">Numero ng transaction</string>
     <string name="widget_summary">Buod</string>
     <string name="widget_all_accounts">Lahat ng account</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">Bi-Weekly</string>
     <string name="monthly">Buwan-buwan</string>
     <string name="bi_monthly">Bi-Monthly</string>
-    <string name="quaterly">Quaterly</string>
     <string name="half_year">Half-Yearly</string>
     <string name="yearly">Taon-taon</string>
     <string name="four_months">Apat na buwan</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">Walang stock na datos na makukuha sa account na ito.</string>
     <string name="month">Buwan</string>
     <string name="year">Taon</string>
-    <string name="menu_reports">Mga ulat</string>
     <string name="menu_report_income_vs_expenses">Kita Vs Gastusin</string>
     <string name="total">Kabuuan</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">Buksan ang Database</string>
     <string name="synchronization_interval">Pagitan ng singkronisasyon</string>
     <string name="summary_synchronization_interval">Gaano kadalas dapat magsingkronis?</string>
-    <string name="tips_new_version_dropbox">Tulad ng bersyon 1.2.0, Ang Money Manager Ex para sa Android ay nagbago ng Dropbox synchronization engine. Ang mga gumagamit na ng Dropbox sync ay kailangang i-update ang configuration. \ N Ang pagpapatunay at ang pagpili ng database ay matatagpuan sa Mga Setting. \ N Ang bersyon 1.2.0, ang Money Manager Ex para sa Android ay maaaring awtomatikong i-synchronize ang database.</string>
     <string name="title_transaction_shown_balance">Nagpapakita ng balanse para sa bawat transaksyon</string>
     <string name="summary_transaction_shown_balance">Nagpapakita ng balanse para sa bawat na transaksyon. Ang pagpakita ng balanse ay maaaring nagpapabagal sa aplikasyon</string>
     <string name="menu_open_database">Buksan ang database</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">Buwanan (huling araw ng negosyo)</string>
     <!-- languages -->
     <string name="locale_application">Wika ng aplikasyon</string>
-    <string name="locale_ar">Arabic</string>
     <string name="transaction_cancel_confirm">Sigurado ka ba na ibaliwala ang mga pagbabago?</string>
     <string name="keep_editing">Ipagpatuloy ang pag-edit</string>
     <string name="discard">Ibaliwala</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">Pangalan ng Badyet</string>
     <string name="budget_year">Taon ng Badyet</string>
     <string name="budget_month">Buwanang Badyet</string>
-    <string name="copy">Kopyahin</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Malapit na ngayon ang app upang ilapat ang mga pagbabago.</string>
     <string name="print">I-print</string>
     <string name="min_19">Kailangan mo ng hindi bababa sa Android 4.4 upang ma-print ang dokumento.</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">Mga Share Account</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Lahat ng account</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Listahan ng mga nabago</string>
 </resources>

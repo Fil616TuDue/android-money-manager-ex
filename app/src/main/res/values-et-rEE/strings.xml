@@ -177,7 +177,6 @@
     <string name="cash_accounts">Rahakontod</string>
     <string name="bank_accounts">Pangakontod</string>
     <!-- languages -->
-    <string name="locale_ar">Araabia</string>
     <string name="keep_editing">Jätka redigeerimist</string>
     <string name="discard">Loobu</string>
     <string name="due_today">Tänaseks</string>
@@ -227,7 +226,7 @@
     <string name="favourite">Lemmik</string>
     <!-- budgets -->
     <string name="add_budget">Lisa eelarve</string>
-    <string name="copy">Kopeeri</string>
+    <!-- string name="copy">Copy</string -->
     <string name="print">Prindi</string>
     <!-- Currencies -->
     <string name="currencies">Valuutad</string>
@@ -265,4 +264,10 @@
     <string name="shares">Jaga</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Kõik kontod</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
 </resources>

@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Obecné</string>
     <string name="preferences_perdatabase">Nastavení databáze</string>
-    <string name="preferences_dispaly">Vzhled a chování</string>
     <string name="preferences_behaviour">Chování</string>
     <string name="base_currency">Základní měna</string>
     <string name="base_currency_changed">Základní měna změněna</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Aktuální rok</string>
     <string name="future_transactions">Budoucí transakce</string>
     <string name="show_transaction">Zobrazit transakce</string>
-    <string name="changelog">Přehled změn</string>
     <string name="transaction_number">Číslo transakce</string>
     <string name="widget_summary">Celkem</string>
     <string name="widget_all_accounts">Všechny účty</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">2 týdny</string>
     <string name="monthly">Měsíc</string>
     <string name="bi_monthly">2 měsíce</string>
-    <string name="quaterly">Čtvrtletí</string>
     <string name="half_year">Půl roku</string>
     <string name="yearly">Rok</string>
     <string name="four_months">4 měsíce</string>
@@ -263,7 +260,6 @@
     <string name="no_data">Nenalezeny žádné záznamy. Zkuste změnit nastavení zobrazeného období nebo klepněte na zelené tlačítko se symbolem plus pro jeho vytvoření. </string>
     <string name="month">Měsíc</string>
     <string name="year">Rok</string>
-    <string name="menu_reports">Reporty</string>
     <string name="menu_report_income_vs_expenses">Příjmy a výdaje</string>
     <string name="total">Celkem</string>
     <!--<string name="option">Option</string>-->
@@ -314,7 +310,6 @@
     <string name="open_database">Otevřít databázi</string>
     <string name="synchronization_interval">Interval synchronizace</string>
     <string name="summary_synchronization_interval">Jak často synchronizovat?</string>
-    <string name="tips_new_version_dropbox">Od verze 1.2.0 Money Manager Ex pro Android se změnila správa synchronizace s Dropboxem. Uživatelé, kteří již využívají synchronizaci s Dropboxem, musí zopakovat konfiguraci. \nKonfigurace synchronizace s Dropboxem a výběr databáze se nachází v nastavení. \nOd verze 1.2.0 Money Manager Ex pro Android může automaticky synchronizovat databázi s Dropboxem</string>
     <string name="title_transaction_shown_balance">Zobrazí zůstatek pro každou transakci</string>
     <string name="summary_transaction_shown_balance">Zobrazí zůstatek pro každou transakci. Zobrazení zůstatku může zpomalit aplikaci</string>
     <string name="menu_open_database">Otevřít databázi</string>
@@ -560,7 +555,7 @@
     <string name="budget_name">Název rozpočtu</string>
     <string name="budget_year">Rok rozpočtu</string>
     <string name="budget_month">Měsíc rozpočtu</string>
-    <string name="copy">Kopírovat</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Aplikace se nyní za účelem provedení změn ukončí. Prosím restartujte.</string>
     <string name="print">Tisk</string>
     <string name="min_19">Pro tisk potřebujete alespoň Android 4.4.</string>
@@ -667,4 +662,11 @@
     <string name="loan">Půjčka</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Všechny účty</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Přehled změn</string>
 </resources>

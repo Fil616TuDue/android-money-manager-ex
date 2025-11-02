@@ -22,6 +22,7 @@ import android.database.Cursor;
 import com.money.manager.ex.database.DatasetType;
 import com.money.manager.ex.database.ISplitTransaction;
 import com.money.manager.ex.database.WhereStatementGenerator;
+import com.money.manager.ex.domainmodel.RefType;
 import com.money.manager.ex.domainmodel.SplitCategory;
 
 import java.util.ArrayList;
@@ -30,22 +31,41 @@ import java.util.ArrayList;
  * Repository for Split Categories (TableSplitTransaction).
  */
 public class SplitCategoryRepository
-    extends RepositoryBase
+    extends RepositoryBase<SplitCategory>
     implements IRepository {
 
+    private static final String TABLE_NAME = SplitCategory.TABLE_NAME;
+    private static final String ID_COLUMN = SplitCategory.SPLITTRANSID;
+    private static final String NAME_COLUMN = "";
+
     public SplitCategoryRepository(Context context) {
-        super(context, SplitCategory.TABLE_NAME, DatasetType.TABLE, "splittransaction");
+        super(context, TABLE_NAME, DatasetType.TABLE, "splittransaction", ID_COLUMN, NAME_COLUMN);
+    }
+
+    @Override
+    public SplitCategory createEntity() {
+        return new SplitCategory();
+    }
+
+    @Override
+    public String getTableName() {
+        return TABLE_NAME;
     }
 
     @Override
     public String[] getAllColumns() {
-        return new String[] {"SPLITTRANSID AS _id",
+        return new String[] {ID_COLUMN + " AS _id",
             SplitCategory.SPLITTRANSID,
             SplitCategory.TRANSID,
             SplitCategory.CATEGID,
 			
             SplitCategory.SPLITTRANSAMOUNT,
             SplitCategory.NOTES};
+    }
+
+    @Override
+    protected RefType refType () {
+        return RefType.TRANSACTION_SPLIT;
     }
 
     /**
@@ -66,6 +86,9 @@ public class SplitCategoryRepository
             SplitCategory splitCategory = new SplitCategory();
             splitCategory.loadFromCursor(curSplit);
 
+            // load tags from table
+            splitCategory.setTagLinks(loadTagLinks(splitCategory.getId()));
+
             listSplitTrans.add(splitCategory);
         }
         curSplit.close();
@@ -73,11 +96,24 @@ public class SplitCategoryRepository
         return listSplitTrans;
     }
 
+    public void saveAllFor(Long transId, ArrayList<ISplitTransaction> split) {
+        SplitCategoryRepository splitCategoryRepository = new SplitCategoryRepository(getContext());
+        TaglinkRepository taglinkRepository = new TaglinkRepository(getContext());
+        if (split == null) return;
+        for (ISplitTransaction item : split) {
+            SplitCategory scat = (SplitCategory) item;
+            scat.setTransId(transId);
+            splitCategoryRepository.insertOrUpdate(scat);
+            taglinkRepository.saveAllFor(scat.getTransactionModel(), scat.getId(), scat.getTagLinks());
+        }
+    }
+
+
     public boolean insert(SplitCategory item) {
         // Remove any existing id value.
         item.contentValues.remove(SplitCategory.SPLITTRANSID);
 
-        long id = this.insert(item.contentValues);
+        long id = this.add(item);
         item.setId(id);
 
         return id > 0;
@@ -90,6 +126,14 @@ public class SplitCategoryRepository
         return update(entity, where.getWhere());
     }
 
+    public boolean insertOrUpdate(SplitCategory entity) {
+        if (entity.getId() > 0) {
+            return update(entity);
+        } else {
+            return insert(entity);
+        }
+    }
+
     public boolean delete(ISplitTransaction entity) {
         long deleted = super.delete(SplitCategory.SPLITTRANSID + "=?",
                 new String[]{ Long.toString(entity.getId()) });
@@ -99,4 +143,5 @@ public class SplitCategoryRepository
     public boolean delete(IEntity entity) {
         return delete((ISplitTransaction) entity);
     }
+
 }

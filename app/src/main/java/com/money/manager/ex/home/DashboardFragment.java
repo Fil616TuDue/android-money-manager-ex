@@ -86,7 +86,7 @@ public class DashboardFragment
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         //set has option menu to close dashboard item
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
     }
 
     @Override
@@ -220,13 +220,13 @@ public class DashboardFragment
         SQLiteQueryBuilder builder = new SQLiteQueryBuilder();
         QueryMobileData mobileData = new QueryMobileData(getContext());
         // data to compose builder
-        String[] projectionIn = new String[]{"ID AS _id", QueryMobileData.CATEGID, QueryMobileData.Category, QueryMobileData.SubcategID,
-                QueryMobileData.Subcategory, "SUM(" + QueryMobileData.AmountBaseConvRate + ") AS TOTAL", "COUNT(*) AS NUM"};
+        String[] projectionIn = new String[]{"ID AS _id", QueryMobileData.CATEGID, QueryMobileData.Category,
+                "SUM(" + QueryMobileData.AmountBaseConvRate + ") AS TOTAL", "COUNT(*) AS NUM"};
 
         String selection = QueryMobileData.Status + "<>'V' AND " + QueryMobileData.TransactionType + " IN ('Withdrawal')"
                 + " AND (julianday(date('now')) - julianday(" + QueryMobileData.Date + ") <= 30)";
 
-        String groupBy = QueryMobileData.CATEGID + ", " + QueryMobileData.Category + ", " + QueryMobileData.SubcategID + ", " + QueryMobileData.Subcategory;
+        String groupBy = QueryMobileData.CATEGID + ", " + QueryMobileData.Category + ", ";
         String having = "SUM(" + QueryMobileData.AmountBaseConvRate + ") < 0";
         String sortOrder = "ABS(SUM(" + QueryMobileData.AmountBaseConvRate + ")) DESC";
         String limit = "10";
@@ -272,11 +272,11 @@ public class DashboardFragment
         String[] titles = new String[3];
 
         // incomes and expenses
-        incomes[1] = cursor.getDouble(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Income));
-        expenses[1] = Math.abs(cursor.getDouble(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Expenses)));
+        incomes[1] = cursor.getDouble(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Income));
+        expenses[1] = Math.abs(cursor.getDouble(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Expenses)));
         // titles
-        int year = cursor.getInt(cursor.getColumnIndex(IncomeVsExpenseReportEntity.YEAR));
-        int month = cursor.getInt(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Month));
+        int year = cursor.getInt(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.YEAR));
+        int month = cursor.getInt(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Month));
 
         // format month
 //        Calendar calendar = Calendar.getInstance();
@@ -329,12 +329,9 @@ public class DashboardFragment
         // add rows
         while (cursor.moveToNext()) {
             // load values
-            String category = "<b>" + cursor.getString(cursor.getColumnIndex(QueryMobileData.Category)) + "</b>";
-            if (!TextUtils.isEmpty(cursor.getString(cursor.getColumnIndex(QueryMobileData.Subcategory)))) {
-                category += " : " + cursor.getString(cursor.getColumnIndex(QueryMobileData.Subcategory));
-            }
-            double total = cursor.getDouble(cursor.getColumnIndex("TOTAL"));
-            long num = cursor.getLong(cursor.getColumnIndex("NUM"));
+            String category = "<b>" + cursor.getString(cursor.getColumnIndexOrThrow(QueryMobileData.Category)) + "</b>";
+            double total = cursor.getDouble(cursor.getColumnIndexOrThrow("TOTAL"));
+            long num = cursor.getLong(cursor.getColumnIndexOrThrow("NUM"));
             // Add Row
             tableLayout.addView(createTableRow(new String[]{"<small>" + category + "</small>",
                             "<small><i>" + num + "</i></small>",
@@ -364,9 +361,9 @@ public class DashboardFragment
         // add rows
         while (cursor.moveToNext()) {
             // load values
-            String payee = cursor.getString(cursor.getColumnIndex(QueryMobileData.PAYEENAME));
-            double total = cursor.getDouble(cursor.getColumnIndex("TOTAL"));
-            long num = cursor.getLong(cursor.getColumnIndex("NUM"));
+            String payee = cursor.getString(cursor.getColumnIndexOrThrow(QueryMobileData.PAYEENAME));
+            double total = cursor.getDouble(cursor.getColumnIndexOrThrow("TOTAL"));
+            long num = cursor.getLong(cursor.getColumnIndexOrThrow("NUM"));
             // Add Row
             tableLayout.addView(createTableRow(new String[]{"<small>" + payee + "</small>",
                             "<small><i>" + num + "</i></small>",
@@ -395,10 +392,10 @@ public class DashboardFragment
         // add rows
         while (cursor.moveToNext()) {
             // load values
-            String payee = "<i>" + cursor.getString(cursor.getColumnIndex(QueryBillDeposits.PAYEENAME)) + "</i>";
-            double total = cursor.getDouble(cursor.getColumnIndex(QueryBillDeposits.AMOUNT));
-            int daysLeft = cursor.getInt(cursor.getColumnIndex(QueryBillDeposits.DAYSLEFT));
-            long currencyId = cursor.getLong(cursor.getColumnIndex(QueryBillDeposits.CURRENCYID));
+            String payee = "<i>" + cursor.getString(cursor.getColumnIndexOrThrow(QueryBillDeposits.PAYEENAME)) + "</i>";
+            double total = cursor.getDouble(cursor.getColumnIndexOrThrow(QueryBillDeposits.AMOUNT));
+            int daysLeft = cursor.getInt(cursor.getColumnIndexOrThrow(QueryBillDeposits.DAYSLEFT));
+            long currencyId = cursor.getLong(cursor.getColumnIndexOrThrow(QueryBillDeposits.CURRENCYID));
             String daysLeftText = "";
             boolean hasNumber = getString(daysLeft > 0 ? R.string.days_remaining : R.string.days_overdue).indexOf("%d") >= 0;
             daysLeftText = String.format( (hasNumber ? getString(daysLeft > 0 ? R.string.days_remaining : R.string.days_overdue) : "%d " + getString(daysLeft > 0 ? R.string.days_remaining : R.string.days_overdue) ),

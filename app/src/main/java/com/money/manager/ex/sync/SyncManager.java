@@ -121,6 +121,12 @@ public class SyncManager {
                 return false;
             }
         }
+
+        // Try to catch error if Remote provider does not support read.
+        if (!isRemoteFileAccessible(false)){
+            notifyUserSyncFailed(getContext(), R.string.remote_unavailable,R.string.request_reopen);
+            return false;
+        }
         return true;
     }
 
@@ -135,12 +141,12 @@ public class SyncManager {
                 inputStream.close();
                 isRemoteFileAccessibleExist = true;
             } catch (Exception e) {
-                Timber.e(e);
+                Timber.v(e);
             }
         });
         thread.start();
         try {
-            thread.join();
+            thread.join(4000); // setup limit to fix dump
         } catch (InterruptedException e) {
             isRemoteFileAccessibleExist = false;
         }
@@ -159,7 +165,13 @@ public class SyncManager {
                         .setSmallIcon(R.drawable.ic_stat_notification)
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setContentTitle(getContext().getString(R.string.remote_unavailable))
-                        .setContentText(remotePath);
+                        .setContentText(getContext().getString(R.string.request_reopen) + remotePath);
+
+                Intent startMain = getRestartIntent(getContext(), R.string.remote_unavailable,R.string.request_reopen);
+                PendingIntent startMainPendingIntent = PendingIntent.getActivity(getContext(), 0, startMain, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                builder.addAction(R.drawable.ic_stat_notification,
+                        getContext().getString(R.string.request_reopen),
+                        startMainPendingIntent);
 
                 Notification notification = builder.build();
                 notificationManager.notify(1, notification);
@@ -232,7 +244,7 @@ public class SyncManager {
             messenger = new Messenger(new SyncServiceMessageHandler(getContext(), progressDialog));
         }
 
-        Intent syncServiceIntent = IntentFactory.getSyncServiceIntent(getContext(), action, current.localPath, current.remotePath, messenger);
+        Intent syncServiceIntent = IntentFactory.getSyncServiceIntent(getContext(), action, current.localPath, current.remotePath, messenger, getPreferences().shouldSyncMergeDatabase());
         // start service
         SyncService.enqueueWork(getContext(), syncServiceIntent);
     }
@@ -401,4 +413,23 @@ public class SyncManager {
     private AlarmManager getAlarmManager() {
         return (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
     }
+
+    private Intent getRestartIntent(Context context, int resTitle, int resBody) {
+        Intent localIntent = new Intent(context, MainActivity.class);
+        localIntent.setAction(SyncConstants.REQUEST_CONFLICT_PROMPT);
+        localIntent.putExtra(SyncConstants.REQUEST_CONFLICT_PROMPT_TITLE, resTitle);
+        localIntent.putExtra(SyncConstants.REQUEST_CONFLICT_PROMPT_BODY, resBody);
+        return localIntent;
+    }
+
+    public void notifyUserSyncFailed(Context context, int resTitle, int resBody){
+        Intent localIntent = getRestartIntent(context, resTitle, resBody);
+        localIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); // to start the activity from the background
+        try {
+            context.startActivity(localIntent);
+        } catch ( Exception ex ) {
+            Timber.i("Sync Conflict");
+        }
+    }
+
 }

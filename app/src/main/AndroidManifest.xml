@@ -17,8 +17,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- xmlns:tools="http://schemas.android.com/tools" -->
-
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -38,7 +36,12 @@
 
     <!-- new post notification management -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    
+
+    <!-- add foreground permission for sync -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+
     <supports-screens
         android:largeScreens="true"
         android:xlargeScreens="true" />
@@ -56,6 +59,9 @@
         android:theme="@style/Theme.Splash"
         tools:replace="android:label"
         android:supportsRtl="true">
+
+        <activity android:name=".reports.GeneralReportActivity" />
+
         <meta-data
             android:name="com.google.android.backup.api_key"
             android:value="AEdPqrEAAAAIV3RVD4VMl2dthsS81qkxq7MW12Iy_LR3_gWXuQ" />
@@ -119,15 +125,7 @@
                 android:resource="@xml/widget_info_single_account" />
         </receiver>
 
-        <receiver android:name=".notifications.SmsReceiverTransactions"
-                  android:label="SMS Receiver" android:exported="true">
-            <intent-filter >
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
         <!-- activities -->
-
         <activity
                 android:name=".home.MainActivity"
                 android:exported="true">
@@ -253,7 +251,7 @@
             android:label="@string/preferences_general" />
         <activity
             android:name=".settings.LookFeelSettingsActivity"
-            android:label="@string/preferences_dispaly" />
+            android:label="@string/preferences_display" />
         <activity
             android:name=".settings.BehaviourSettingsActivity"
             android:label="@string/preferences_behaviour" />
@@ -291,6 +289,9 @@
             android:name=".reports.IncomeVsExpensesActivity"
             android:label="@string/menu_report_income_vs_expenses" />
         <activity
+            android:name=".reports.cashflow.CashFlowReportActivity"
+            android:label="@string/menu_report_cashflow" />
+        <activity
             android:name=".reports.PayeesReportActivity"
             android:label="@string/payee" />
         <activity
@@ -325,7 +326,7 @@
             android:label="@string/title_activity_currency_chart"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".budget.BudgetsActivity"
+            android:name=".budget.BudgetListActivity"
             android:label="@string/budgets" />
         <activity android:name=".widget.SingleAccountWidgetConfigureActivity" android:exported="true">
             <intent-filter>
@@ -386,7 +387,9 @@
         <service
             android:name=".sync.SyncService"
             android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE">
+            android:foregroundServiceType="dataSync"
+            android:permission="android.permission.BIND_JOB_SERVICE" >
+
             <intent-filter>
                 <action android:name="${applicationId}.sync.action.SYNC" />
                 <action android:name="${applicationId}.sync.action.DOWNLOAD" />
@@ -440,6 +443,15 @@
             android:resource="@dimen/app_minimumsize_h" />
 
         <activity android:name=".investment.PriceEditActivity" />
+
+        <!-- Error Handling -->
+        <activity
+            android:process=":crashreport"
+            android:name=".crashreport.CrashReportActivity"
+            android:label="@string/title_activity_auth"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar" />
+
     </application>
 
 </manifest>

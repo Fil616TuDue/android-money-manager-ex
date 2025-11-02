@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">جنرل</string>
     <string name="preferences_perdatabase">پری-ڈاٹا بیس</string>
-    <string name="preferences_dispaly">دیکھیں اور محسوس کریں</string>
     <string name="preferences_behaviour">برتاو</string>
     <string name="base_currency">بنیادی کرنسی</string>
     <string name="base_currency_changed">بنیادی کرنسی تبدیل ہونا</string>
@@ -197,7 +196,6 @@
     <string name="current_year">موجودہ سال</string>
     <string name="future_transactions">مستقبل لین دین</string>
     <string name="show_transaction">لین دین کی نمایش کریں</string>
-    <string name="changelog">لاگ تبدیل کریں</string>
     <string name="transaction_number">لین دین کا نمبر</string>
     <string name="widget_summary">خلاصہ</string>
     <string name="widget_all_accounts">تمام اکاؤنٹ</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">دوہفتوں</string>
     <string name="monthly">ماہانہ</string>
     <string name="bi_monthly">دو-ماہانہ</string>
-    <string name="quaterly">تہائی</string>
     <string name="half_year">نصف-سالانہ</string>
     <string name="yearly">سالانہ</string>
     <string name="four_months">چار ماہ</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">کوئی اسٹاک ڈیٹا اس اکاؤنٹ کے لیے دستیاب نہیں ہے.</string>
     <string name="month">ماہ</string>
     <string name="year">سال</string>
-    <string name="menu_reports">رپورٹوں</string>
     <string name="menu_report_income_vs_expenses">آمدنی بمقابلہ اخراجات</string>
     <string name="total">کل</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">ڈاٹا بیس کھولیں</string>
     <string name="synchronization_interval">ہم وقت سازی وقفہ</string>
     <string name="summary_synchronization_interval">کتنی بار ہم وقت سازی کرنا چاہئے?</string>
-    <string name="tips_new_version_dropbox">فلحال مونییمانگر 2.0.1 ورژن نے ڈراپبکس ہم وقت سازی انجن تبدیل کیا ہے. وہ صارفین جو پہلے سے ڈراپبکس ہمءوقت سازی استعمال کر رہے ہیں انہیں کنفگریشن تازہ کرنے کی ضرورت ہے. ڈاٹا بیس کی توثیق کاری اور اسے منتخب کرنا سٹنگ میں موجود ہے. فلحال مونییمانگر 2.0.1 ورژن ڈاٹا بیس کو خود بخود سنکرانایز کرتا ہے.</string>
     <string name="title_transaction_shown_balance">ہر لین دین کے لئے پقایاجات کو ظاہر کرتا ہے</string>
     <string name="summary_transaction_shown_balance">ہر ایک لین دین کا بقایات دکھاییں. بقایات کو دکھانا اپلیکیشن کی رفتار کم کر سکتا ہے</string>
     <string name="menu_open_database">ڈاٹا بیس کھولیں</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">ماہانہ (آخری کاروباری دن)</string>
     <!-- languages -->
     <string name="locale_application">ایپلی کیشن زبان</string>
-    <string name="locale_ar">عربی</string>
     <string name="transaction_cancel_confirm">کیا آپ پراعتماد ہے کہ آپ تبدیلیاں موخر کرنا چاہتے ہیں?</string>
     <string name="keep_editing">تدوین کاری رکھیں</string>
     <string name="discard">مسترد کریں</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">بجٹ کا نام</string>
     <string name="budget_year">بجٹ سال</string>
     <string name="budget_month">بجٹ ماہ</string>
-    <string name="copy">نقل</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">اپلیکیشن تبدیلیاں لگانے کے لئے اب بند ہوجائے گی ۔ پھر شروع کریں ۔.</string>
     <string name="print">پرنٹ کریں</string>
     <string name="min_19">آپکو دستاویزات پرنٹ کرنے کے لیے کم از کم انڈرایڈ 4.4 کی ضرورت ہے.</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">حصص اکاؤنٹس</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">تمام اکاؤنٹ</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">لاگ تبدیل کریں</string>
 </resources>

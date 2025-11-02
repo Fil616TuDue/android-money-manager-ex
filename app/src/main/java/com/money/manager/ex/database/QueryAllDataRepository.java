@@ -29,18 +29,31 @@ import com.money.manager.ex.viewmodels.AccountTransactionDisplay;
  * Account Transaction repository.
  */
 public class QueryAllDataRepository
-    extends RepositoryBase {
+    extends RepositoryBase<AccountTransactionDisplay> {
+
+    private static final String ID_COLUMN = QueryAllData.ID;
+    private static final String NAME_COLUMN = QueryAllData.AccountName;
 
     public QueryAllDataRepository(Context context) {
         super(context, MmxFileUtils.getRawAsString(context, R.raw.query_alldata), DatasetType.QUERY,
-            "queryalldata");
+            "queryalldata", ID_COLUMN, NAME_COLUMN);
+    }
+
+    @Override
+    public AccountTransactionDisplay createEntity() {
+        return new AccountTransactionDisplay();
+    }
+
+    @Override
+    public String getTableName() {
+        return "queryalldata"; // even this is not a table, but a view
     }
 
     @Override
     public String[] getAllColumns() {
         return new String[]{"ID AS _id", QueryAllData.ID, QueryAllData.TransactionType,
                 QueryAllData.Date, QueryAllData.Year, QueryAllData.Month, QueryAllData.Day, QueryAllData.ATTACHMENTCOUNT,
-                QueryAllData.Category, QueryAllData.Subcategory, QueryAllData.AMOUNT,
+                QueryAllData.Category, QueryAllData.AMOUNT,
             QueryAllData.BaseConvRate, QueryAllData.CURRENCYID, QueryAllData.AccountName,
             QueryAllData.ACCOUNTID,
             QueryAllData.SPLITTED,
@@ -52,7 +65,7 @@ public class QueryAllDataRepository
     }
 
     public long add(AccountTransactionDisplay entity) {
-        return insert(entity.contentValues);
+        return this.add(entity);
     }
 
     public Cursor query(String selection, String sort) {

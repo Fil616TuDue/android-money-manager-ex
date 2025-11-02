@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">全般</string>
     <string name="preferences_perdatabase">データベース単位</string>
-    <string name="preferences_dispaly">ルック &amp; フィール</string>
     <string name="preferences_behaviour">動作</string>
     <string name="base_currency">基本通貨</string>
     <string name="base_currency_changed">基本通貨を変更しました</string>
@@ -197,7 +196,6 @@
     <string name="current_year">今年</string>
     <string name="future_transactions">将来の取引</string>
     <string name="show_transaction">取引を表示</string>
-    <string name="changelog">変更履歴</string>
     <string name="transaction_number">取引番号</string>
     <string name="widget_summary">概要</string>
     <string name="widget_all_accounts">すべての口座</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">隔週</string>
     <string name="monthly">毎月</string>
     <string name="bi_monthly">隔月</string>
-    <string name="quaterly">四半期毎</string>
     <string name="half_year">半年毎</string>
     <string name="yearly">毎年</string>
     <string name="four_months">4 ヶ月</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">この口座で使用可能な格納データはありません。</string>
     <string name="month">月</string>
     <string name="year">年</string>
-    <string name="menu_reports">レポート</string>
     <string name="menu_report_income_vs_expenses">収入と支出</string>
     <string name="total">合計</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">データベースを開く</string>
     <string name="synchronization_interval">同期間隔</string>
     <string name="summary_synchronization_interval">同期の頻度は?</string>
-    <string name="tips_new_version_dropbox">Money Manager Ex for Android のバージョン 1.2.0 から Dropbox との同期の管理が変更されました。Dropbox で既に同期を使用しているユーザーは、構成をやり直す必要があります。\nDropbox との同期の構成とデータベースの選択は設定で行います\nMoney Manager Ex for Android のバージョン 1.2.0 から Dropbox とデータベースは自動的に同期することができます。</string>
     <string name="title_transaction_shown_balance">各取引の残高を表示</string>
     <string name="summary_transaction_shown_balance">各取引の残高を表示します。残高を表示するとアプリケーションの動作が遅くなります。</string>
     <string name="menu_open_database">データベースを開く</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">毎月 (最終営業日)</string>
     <!-- languages -->
     <string name="locale_application">アプリケーションの言語</string>
-    <string name="locale_ar">アラビア語</string>
     <string name="transaction_cancel_confirm">変更を破棄してもよろしいですか?</string>
     <string name="keep_editing">編集を続ける</string>
     <string name="discard">破棄</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">予算名</string>
     <string name="budget_year">予算年度</string>
     <string name="budget_month">予算月</string>
-    <string name="copy">コピー</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">変更を適用するためアプリを閉じます。再起動してください。</string>
     <string name="print">印刷</string>
     <string name="min_19">文書を印刷するには、少なくとも Android 4.4 が必要です。</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">証券口座</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">すべての口座</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">変更履歴</string>
 </resources>

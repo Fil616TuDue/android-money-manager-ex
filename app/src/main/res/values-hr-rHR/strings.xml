@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Općenito</string>
     <string name="preferences_perdatabase">Po bazi podataka</string>
-    <string name="preferences_dispaly">Izgled i osjećaj</string>
     <string name="preferences_behaviour">Ponašanje</string>
     <string name="base_currency">Osnovna valuta</string>
     <string name="base_currency_changed">Osnovna valuta promijenjena</string>
@@ -201,7 +200,6 @@
     <string name="current_year">Tekuća godina</string>
     <string name="future_transactions">Buduće transakcije</string>
     <string name="show_transaction">Prikaz transakcije</string>
-    <string name="changelog">Log-zapis promjena</string>
     <string name="transaction_number">Broj transakcije</string>
     <string name="widget_summary">Sažetak</string>
     <string name="widget_all_accounts">Svi računi</string>
@@ -214,7 +212,6 @@
     <string name="bi_weekly">Dvotjedno</string>
     <string name="monthly">Mjesečno</string>
     <string name="bi_monthly">Dvomjesečno</string>
-    <string name="quaterly">Kvartalno</string>
     <string name="half_year">Polugodišnje</string>
     <string name="yearly">Godišnje</string>
     <string name="four_months">Četveromjesečno</string>
@@ -272,7 +269,6 @@
     <string name="no_stock_data">Za ovaj račun nisu pronađeni podaci o vlasničkom udjelu.</string>
     <string name="month">Mjesec</string>
     <string name="year">Godina</string>
-    <string name="menu_reports">Izvještaji</string>
     <string name="menu_report_income_vs_expenses">Prihod/Troškovi</string>
     <string name="total">Ukupno</string>
     <!--<string name="option">Option</string>-->
@@ -323,7 +319,6 @@
     <string name="open_database">Otvori bazu podataka</string>
     <string name="synchronization_interval">Interval za sinkronizaciju</string>
     <string name="summary_synchronization_interval">Učestalost sinkronizacije?</string>
-    <string name="tips_new_version_dropbox">Od verzije 1.2.0 pa nadalje, Money Manager Ex za Android je promijenio način sinkronizacije s Dropboxom. Korisnici koji već koriste sinkronizaciju s Dropboxom moraju aktualizirati konfiguraciju.\nAutentifikacija i odabir baze podataka se nalaze u postavkama.\nOd verzije 1.2.0 pa nadalje, Money Manager Ex za Android može automatski sinkronizirati bazu podataka s Dropboxom.</string>
     <string name="title_transaction_shown_balance">Prikazuje saldo za svaku transakciju</string>
     <string name="summary_transaction_shown_balance">Prikazuje saldo za svaku transakciju. Prikaz salda može usporiti rad aplikacije</string>
     <string name="menu_open_database">Otvori bazu podataka</string>
@@ -417,7 +412,6 @@
     <string name="montly_last_bussines_day">Mjesečno (zadnji radni dan)</string>
     <!-- languages -->
     <string name="locale_application">Jezik aplikacije</string>
-    <string name="locale_ar">Arapski</string>
     <string name="transaction_cancel_confirm">Zaista želiš odbaciti promjene?</string>
     <string name="keep_editing">Nastavi s uređivanjem</string>
     <string name="discard">Odbaci</string>
@@ -585,7 +579,7 @@
     <string name="budget_name">Naziv budžeta</string>
     <string name="budget_year">Godina budžeta</string>
     <string name="budget_month">Mjesec budžeta</string>
-    <string name="copy">Kopiraj</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Aplikacija će se sada zatvoriti, kako bi se primijenile promjene. Pokreni aplikaciju ponovo.</string>
     <string name="print">Ispiši</string>
     <string name="min_19">Za mogućnost ispisivanja dokumenta, moraš imati barem Android 4.4.</string>
@@ -711,4 +705,11 @@
     <string name="notification_channel_fileoperation_complete">Mmex prijenos završen</string>
     <string name="notification_channel_fileoperation_conflict">Konflikt u Mmex sinkronizaciji</string>
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Svi računi</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Log-zapis promjena</string>
 </resources>

@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">Uopšteno</string>
     <string name="preferences_perdatabase">Po bazi podataka</string>
-    <string name="preferences_dispaly">Izgled</string>
     <string name="preferences_behaviour">Ponašanje</string>
     <string name="base_currency">Osnovna valuta</string>
     <string name="base_currency_changed">Osnovna valuta promijenjena</string>
@@ -197,7 +196,6 @@
     <string name="current_year">Tekuća godina</string>
     <string name="future_transactions">Buduće transakcije</string>
     <string name="show_transaction">Prikaži transakciju</string>
-    <string name="changelog">Log promjena</string>
     <string name="transaction_number">Broj transakcije</string>
     <string name="widget_summary">Sažetak</string>
     <string name="widget_all_accounts">Svi računi</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">Dvo-sedmično</string>
     <string name="monthly">Mjesečno</string>
     <string name="bi_monthly">Dvomjesečno</string>
-    <string name="quaterly">Kvartalno</string>
     <string name="half_year">Polugodišnje</string>
     <string name="yearly">Godišnje</string>
     <string name="four_months">Četveromjesečno</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">Na ovom računu nemate unesenih dionica.</string>
     <string name="month">Mjesec</string>
     <string name="year">Godina</string>
-    <string name="menu_reports">Izvještaji</string>
     <string name="menu_report_income_vs_expenses">Prihodi / Rashodi</string>
     <string name="total">Ukupno</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">Otvori bazu podataka</string>
     <string name="synchronization_interval">Interval sinhronizacije</string>
     <string name="summary_synchronization_interval">Koliko često treba sinhronizovati?</string>
-    <string name="tips_new_version_dropbox">Od verzije 1.2.0 Money Manager Ex za Android je promijenio upravljanje sinhronizacijom sa Dropbox-om. Korisnici koji već koriste sinhronizaciju sa Dropbox-om moraju ponovo uraditi konfiguraciju.\nKonfiguracija sinhronizacije sa Dropbox-om i odabir baze podataka se nalaze u podešavanjima\nOd verzije 1.2.0 Money Manager Ex za Android može automatski sinhronizovati bazu podataka sa Dropbox-om</string>
     <string name="title_transaction_shown_balance">Pokazuje saldo za svaku transakciju</string>
     <string name="summary_transaction_shown_balance">Prikazuje saldo za svaku transakciju. Prikaz salda može usporiti rad programa</string>
     <string name="menu_open_database">Otvori bazu podataka</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">Mjesečno (posljednji radni dan)</string>
     <!-- languages -->
     <string name="locale_application">Jezik aplikacije</string>
-    <string name="locale_ar">Arapski</string>
     <string name="transaction_cancel_confirm">Jeste li sigurni da želite odbaciti promjene?</string>
     <string name="keep_editing">Nastavi izmjene</string>
     <string name="discard">Odbaci</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">Naziv budžeta</string>
     <string name="budget_year">Budžetska godina</string>
     <string name="budget_month">Mjesec budžeta</string>
-    <string name="copy">Kopiraj</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">App će se sada zatvoriti da primeni promjene. Molimo pokrenite ponovo.</string>
     <string name="print">Ispis</string>
     <string name="min_19">Trebate imati bar Android 4.4 da biste mogli printati dokument.</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">Računi dionica</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">Svi računi</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">Log promjena</string>
 </resources>

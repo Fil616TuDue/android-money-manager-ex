@@ -16,13 +16,13 @@
  */
 package com.money.manager.ex.reports;
 
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.SparseBooleanArray;
 import android.view.Menu;
@@ -59,10 +59,16 @@ import com.money.manager.ex.viewmodels.IncomeVsExpenseReportEntity;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
 import info.javaperformance.money.MoneyFactory;
 import timber.log.Timber;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
+import androidx.lifecycle.Lifecycle;
 
 /**
  * Income/Expense Report, list.
@@ -82,10 +88,15 @@ public class IncomeVsExpensesListFragment
     private String mSort = SORT_ASCENDING;
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        setHasOptionsMenu(true);
+    public void onStart() {
+        super.onStart();
+        // setHasOptionsMenu(true);
+        setupMenuProviders();
+    }
 
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         if (savedInstanceState != null && savedInstanceState.containsKey(KEY_BUNDLE_YEAR) &&
                 savedInstanceState.getIntArray(KEY_BUNDLE_YEAR) != null) {
             for (int year : savedInstanceState.getIntArray(KEY_BUNDLE_YEAR)) {
@@ -101,7 +112,7 @@ public class IncomeVsExpensesListFragment
 //            ActionBarActivity activity = (ActionBarActivity) getActivity();
 //        AppCompatActivity activity = (AppCompatActivity) getActivity();
 //        if (activity != null) {
-            //activity.getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+        //activity.getSupportActionBar().setDisplayHomeAsUpEnabled(false);
 //        }
 
         // create adapter
@@ -113,7 +124,41 @@ public class IncomeVsExpensesListFragment
         getLoaderManager().initLoader(ID_LOADER_YEARS, null, this);
     }
 
+    // To remove Obsolete code we need to:
+    // a) move all view related instruction into onViewCreated
+    // b) move all fragment related instruction into onCreate
+    // c) move all activity related instruction into onStart
+//    @Override
+//    public void onActivityCreated(Bundle savedInstanceState) {
+//        super.onActivityCreated(savedInstanceState);
+//
+ //    }
+
     // Loader
+    private void setupMenuProviders() {
+        MenuHost menuHost = requireActivity();
+
+        // MenuProvider comune
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                old_onCreateOptionsMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return old_onOptionsItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        // Chiamata al metodo che le classi derivate possono sovrascrivere
+        addCustomMenuProviders(menuHost);
+    }
+
+    // Metodo hook che le classi derivate possono sovrascrivere
+    protected void addCustomMenuProviders(MenuHost menuHost) {
+        // Implementazione di default vuota
+    }
 
     @Override
     public Loader<Cursor> onCreateLoader(int id, Bundle args) {
@@ -174,9 +219,9 @@ public class IncomeVsExpensesListFragment
                 data.moveToPosition(-1);
 
                 while (data.moveToNext()) {
-                    if (data.getInt(data.getColumnIndex(IncomeVsExpenseReportEntity.Month)) != IncomeVsExpensesActivity.SUBTOTAL_MONTH) {
-                        income += data.getDouble(data.getColumnIndex(IncomeVsExpenseReportEntity.Income));
-                        expenses += data.getDouble(data.getColumnIndex(IncomeVsExpenseReportEntity.Expenses));
+                    if (data.getInt(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Month)) != IncomeVsExpensesActivity.SUBTOTAL_MONTH) {
+                        income += data.getDouble(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Income));
+                        expenses += data.getDouble(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Expenses));
                     }
                 }
                 updateListViewFooter(mFooterListView, income, expenses);
@@ -186,7 +231,7 @@ public class IncomeVsExpensesListFragment
                 }
 
                 if (((IncomeVsExpensesActivity) getActivity()).mIsDualPanel) {
-                    Handler handler = new Handler();
+                    Handler handler = new Handler(Looper.getMainLooper());
                     handler.postDelayed(new Runnable() {
                         @Override
                         public void run() {
@@ -200,7 +245,7 @@ public class IncomeVsExpensesListFragment
                 if (data != null && data.moveToFirst()) {
 
                     while (!data.isAfterLast()) {
-                        int year = data.getInt(data.getColumnIndex(IncomeVsExpenseReportEntity.YEAR));
+                        int year = data.getInt(data.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.YEAR));
                         if (!mYearsSelected.get(year, false)) {
                             mYearsSelected.put(year, false);
                         }
@@ -213,9 +258,7 @@ public class IncomeVsExpensesListFragment
 
     // Menu
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    public void old_onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report_income_vs_expenses, menu);
         // fix menu char
         MenuItem itemChart = menu.findItem(R.id.menu_chart);
@@ -227,8 +270,7 @@ public class IncomeVsExpensesListFragment
         }
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             getActivity().finish();
         } else if (item.getItemId() == R.id.menu_sort_asceding || item.getItemId() == R.id.menu_sort_desceding) {
@@ -241,7 +283,7 @@ public class IncomeVsExpensesListFragment
             showDialogYears();
         }
 
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     //
@@ -272,9 +314,13 @@ public class IncomeVsExpensesListFragment
             years.add(String.valueOf(mYearsSelected.keyAt(i)));
 
             if (mYearsSelected.valueAt(i)) {
-                selected.add(i);
+                // SparseBooleanArray will be always in ASC order, so reversing the selection index
+                selected.add(mYearsSelected.size()-(i+1));
             }
         }
+
+        // SparseBooleanArray will be always in ASC order, so using sort option
+        Collections.sort(years, Collections.reverseOrder());
 
         // Convert years to CharSequence array
         final CharSequence[] items = years.toArray(new CharSequence[years.size()]);
@@ -300,7 +346,7 @@ public class IncomeVsExpensesListFragment
                         }
                         // Set selected years
                         for (int i = 0; i < checkedItems.length; i++) {
-                            mYearsSelected.put(mYearsSelected.keyAt(i), checkedItems[i]);
+                            mYearsSelected.put(mYearsSelected.keyAt(checkedItems.length-(i+1)), checkedItems[i]);
                         }
                         startLoader();
                     }
@@ -473,14 +519,14 @@ public class IncomeVsExpensesListFragment
         cursor.moveToPosition(-1);
         // cycle cursor
         while (cursor.moveToNext()) {
-            int month = cursor.getInt(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Month));
+            int month = cursor.getInt(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Month));
             // check if not subtotal
             if (month != IncomeVsExpensesActivity.SUBTOTAL_MONTH) {
                 // incomes and expenses
-                incomes.add(cursor.getDouble(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Income)));
-                expenses.add(Math.abs(cursor.getDouble(cursor.getColumnIndex(IncomeVsExpenseReportEntity.Expenses))));
+                incomes.add(cursor.getDouble(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Income)));
+                expenses.add(Math.abs(cursor.getDouble(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.Expenses))));
                 // titles
-                int year = cursor.getInt(cursor.getColumnIndex(IncomeVsExpenseReportEntity.YEAR));
+                int year = cursor.getInt(cursor.getColumnIndexOrThrow(IncomeVsExpenseReportEntity.YEAR));
 
                 // format month
                 Calendar calendar = Calendar.getInstance();

@@ -7,6 +7,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -17,8 +18,10 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cursoradapter.widget.SimpleCursorAdapter;
 import androidx.loader.app.LoaderManager;
@@ -49,12 +52,8 @@ public class TagListFragment     extends BaseListFragment
 
     private static final int ID_LOADER_TAG = 0;
 
-    private static final String SORT_BY_NAME = "UPPER(" + Tag.TAGNAME + ")";
-    private static final String SORT_BY_USAGE = "(SELECT COUNT(*) FROM TAGLINK_V1 WHERE TAGID = TAGLINK_V1.TAGID ) DESC";
-
     private Context mContext;
     private String mCurFilter;
-    private int mSort = 0;
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
@@ -69,7 +68,7 @@ public class TagListFragment     extends BaseListFragment
         setMenuItemSearchIconified(!focusOnSearch);
 
         setEmptyText(getActivity().getResources().getString(R.string.tag_empty_list));
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
 
         int layout = android.R.layout.simple_list_item_1;
 
@@ -77,6 +76,25 @@ public class TagListFragment     extends BaseListFragment
         MoneySimpleCursorAdapter adapter = new MoneySimpleCursorAdapter(getActivity(),
                 layout, null, new String[] { Tag.TAGNAME },
                 new int[]{android.R.id.text1}, 0);
+
+        // overwrite to set inactive
+        adapter.setViewBinder(new SimpleCursorAdapter.ViewBinder() {
+            public boolean setViewValue(View aView, Cursor aCursor, int aColumnIndex) {
+                TextView textView = (TextView) aView;
+                boolean active = ( Integer.parseInt(aCursor.getString(aCursor.getColumnIndexOrThrow(Tag.ACTIVE))) != 0);
+                CharSequence text = aCursor.getString(aColumnIndex);
+                if (!TextUtils.isEmpty(adapter.getHighlightFilter())) {
+                    text = adapter.getCore().highlight(adapter.getHighlightFilter(),text.toString());
+                }
+                if (!active) {
+                    textView.setText( Html.fromHtml( "<i>"+text+ " ["+mContext.getString(R.string.inactive)+"]</i>", Html.FROM_HTML_MODE_COMPACT ) ) ;
+                } else {
+                    textView.setText(text);
+                }
+                return true;
+            }
+        });
+
         // set adapter
         setListAdapter(adapter);
 
@@ -84,54 +102,76 @@ public class TagListFragment     extends BaseListFragment
         getListView().setChoiceMode(ListView.CHOICE_MODE_SINGLE);
 
         setListShown(false);
-        mSort = 0;
 
         // start loader
         getLoaderManager().initLoader(ID_LOADER_TAG, null, this);
 
         // set floating button visible
-        setFloatingActionButtonVisible(true);
-        attachFloatingActionButtonToListView();
+        setFabVisible(true);
     }
 
     // Menu
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.menu_tag, menu);
-
-        int sort = 0;
-        
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_sort, menu);
         //Check the default sort order
         final MenuItem item;
         // PreferenceManager.getDefaultSharedPreferences(getActivity()).getInt(getString(PreferenceConstants.PREF_SORT_tag), 0)
-        switch (sort) {
-            case 0:
-                item = menu.findItem(R.id.menu_sort_name);
-                item.setChecked(true);
-                break;
-            case 1:
+        switch ((new AppSettings(getContext())).getTagSort()) {
+            case TagRepository.SORT_BY_FREQUENCY:
                 item = menu.findItem(R.id.menu_sort_usage);
                 item.setChecked(true);
                 break;
+            case TagRepository.SORT_BY_RECENT:
+                item = menu.findItem(R.id.menu_sort_recent);
+                item.setChecked(true);
+                break;
+            default:
+                item = menu.findItem(R.id.menu_sort_name);
+                item.setChecked(true);
+                break;
+
+        }
+
+        if (mAction.equals(Intent.ACTION_PICK) ) {
+            menu.findItem(R.id.menu_show_inactive).setVisible(false);
+        } else {
+            menu.findItem(R.id.menu_show_inactive).setVisible(true);
+            menu.findItem(R.id.menu_show_inactive).setChecked((new AppSettings(getContext())).getShowInactive());
         }
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
+        AppSettings settings = new AppSettings(getActivity());
 
         switch (item.getItemId()) {
             case R.id.menu_sort_name:
-                mSort = 0;
                 item.setChecked(true);
+                settings.setTagSort(TagRepository.SORT_BY_NAME);
                 // restart search
                 restartLoader();
                 return true;
 
             case R.id.menu_sort_usage:
-                mSort = 1;
                 item.setChecked(true);
+                settings.setTagSort(TagRepository.SORT_BY_FREQUENCY);
+                // restart search
+                restartLoader();
+                return true;
+
+            case R.id.menu_sort_recent:
+                item.setChecked(true);
+                settings.setTagSort(TagRepository.SORT_BY_RECENT);
+                // restart search
+                restartLoader();
+                return true;
+
+            case R.id.menu_show_inactive:
+                item.setChecked(!item.isChecked());
+                settings.setShowInactive(item.isChecked());
                 // restart search
                 restartLoader();
                 return true;
@@ -141,7 +181,7 @@ public class TagListFragment     extends BaseListFragment
                 getActivity().finish();
                 return true;
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
     }
 
     // Context Menu
@@ -153,11 +193,12 @@ public class TagListFragment     extends BaseListFragment
 
         Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
         cursor.moveToPosition(info.position);
-        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndex(Tag.TAGNAME)));
+        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndexOrThrow(Tag.TAGNAME)));
 
         menu.add(Menu.NONE, ContextMenuIds.EDIT.getId(), Menu.NONE, getString(R.string.edit));
         menu.add(Menu.NONE, ContextMenuIds.DELETE.getId(), Menu.NONE, getString(R.string.delete));
         menu.add(Menu.NONE, ContextMenuIds.VIEW_TRANSACTIONS.getId(), Menu.NONE, getString(R.string.view_transactions));
+        menu.add(Menu.NONE, ContextMenuIds.SWITCH_ACTIVE.getId(), Menu.NONE, getString(R.string.switch_active));
     }
 
     @Override
@@ -208,6 +249,13 @@ public class TagListFragment     extends BaseListFragment
                 parameters.tagName = tag.getName();
                 Intent intent = IntentFactory.getSearchIntent(getActivity(), parameters);
                 startActivity(intent);
+                break;
+            case SWITCH_ACTIVE:
+                tag.setActive(!tag.getActive());
+                service = new TagService(getActivity());
+                service.update(tag);
+                restartLoader();
+                break;
         }
         return false;
     }
@@ -217,16 +265,21 @@ public class TagListFragment     extends BaseListFragment
     @Override
     public Loader<Cursor> onCreateLoader(int id, Bundle args) {
         if (id == ID_LOADER_TAG) {
-            String whereClause = "ACTIVE = 1";
+            String whereClause = ""; // we don't filter inactive by default
+            if (mAction == Intent.ACTION_PICK
+                    || !(new AppSettings(getContext())).getShowInactive()) {
+                whereClause = "ACTIVE <> 0";
+            }
             String[] selectionArgs = null;
             if (!TextUtils.isEmpty(mCurFilter)) {
-                whereClause += " AND " + Tag.TAGNAME + " LIKE ?";
+                if (!whereClause.isEmpty()) whereClause += " AND ";
+                whereClause += Tag.TAGNAME + " LIKE ?";
                 selectionArgs = new String[]{mCurFilter + '%'};
             }
             TagRepository repo = new TagRepository(getActivity());
             Select query = new Select(repo.getAllColumns())
                     .where(whereClause, selectionArgs)
-                    .orderBy(mSort == 1 ? SORT_BY_USAGE : SORT_BY_NAME);
+                    .orderBy(repo.getOrderByFromCode());
 
             return new MmxCursorLoader(getActivity(), repo.getUri(), query);
         }
@@ -259,7 +312,7 @@ public class TagListFragment     extends BaseListFragment
             if (isResumed()) {
                 setListShown(true);
                 if (data.getCount() <= 0 && getFloatingActionButton() != null) {
-                    getFloatingActionButton().show(true);
+                    setFabVisible(true);
                 }
             } else {
                 setListShownNoAnimation(true);
@@ -282,8 +335,8 @@ public class TagListFragment     extends BaseListFragment
         if (Intent.ACTION_PICK.equals(mAction)) {
             // Cursor that is already in the desired position, because positioned in the event onListItemClick
             Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
-            @SuppressLint("Range") long tagId = cursor.getLong(cursor.getColumnIndex(Tag.TAGID));
-            @SuppressLint("Range") String tagName = cursor.getString(cursor.getColumnIndex(Tag.TAGNAME));
+            @SuppressLint("Range") long tagId = cursor.getLong(cursor.getColumnIndexOrThrow(Tag.TAGID));
+            @SuppressLint("Range") String tagName = cursor.getString(cursor.getColumnIndexOrThrow(Tag.TAGNAME));
 
             sendResultToActivity(tagId, tagName);
 
@@ -348,7 +401,7 @@ public class TagListFragment     extends BaseListFragment
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         // take tag name from the input field.
-                        String name = edtTagName.getText().toString();
+                        String name = edtTagName.getText().toString().trim();
 
                         // issue #2030: PC version does not support space
                         if (name.contains(" ") || name.contains("&") || name.contains("|")) {

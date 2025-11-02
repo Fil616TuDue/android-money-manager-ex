@@ -109,7 +109,6 @@
     <string name="bi_weekly">Varannan vecka</string>
     <string name="monthly">Månadsvis</string>
     <string name="bi_monthly">Varannan månad</string>
-    <string name="quaterly">Kvartalsvis</string>
     <string name="half_year">Halvårsvis</string>
     <string name="yearly">Årsvis</string>
     <string name="four_months">Fyra månader</string>
@@ -139,6 +138,7 @@
     <!-- asset allocation -->
     <!-- db password entry -->
     <!-- budgets -->
+    <!-- string name="copy">Copy</string -->
     <!-- Currencies -->
     <!-- Investment -->
     <!-- deprecated / Dropbox -->
@@ -150,4 +150,9 @@
     <!-- Settings -->
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
 </resources>

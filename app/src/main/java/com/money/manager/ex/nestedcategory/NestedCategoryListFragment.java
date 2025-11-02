@@ -14,30 +14,34 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 package com.money.manager.ex.nestedcategory;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.ExpandableListView;
 import android.widget.ListView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.cursoradapter.widget.SimpleCursorAdapter;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 
@@ -45,12 +49,11 @@ import com.mikepenz.fontawesome_typeface_library.FontAwesome;
 import com.mikepenz.google_material_typeface_library.GoogleMaterial;
 import com.money.manager.ex.Constants;
 import com.money.manager.ex.R;
-import com.money.manager.ex.adapter.CategoryExpandableListAdapter;
-import com.money.manager.ex.common.BaseExpandableListFragment;
+import com.money.manager.ex.adapter.MoneySimpleCursorAdapter;
+import com.money.manager.ex.common.BaseListFragment;
 import com.money.manager.ex.common.CategoryListActivity;
 import com.money.manager.ex.common.MmxCursorLoader;
 import com.money.manager.ex.core.ContextMenuIds;
-import com.money.manager.ex.core.Core;
 import com.money.manager.ex.core.UIHelper;
 import com.money.manager.ex.database.SQLTypeTransaction;
 import com.money.manager.ex.datalayer.CategoryRepository;
@@ -62,46 +65,72 @@ import com.money.manager.ex.search.SearchParameters;
 import com.money.manager.ex.servicelayer.CategoryService;
 import com.money.manager.ex.settings.AppSettings;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.parceler.Parcels;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * List of Category. Used as a picker/selector also.
+ */
 public class NestedCategoryListFragment
-        extends BaseExpandableListFragment
+        extends BaseListFragment
         implements LoaderManager.LoaderCallbacks<Cursor> {
 
     public String mAction = Intent.ACTION_EDIT;
-    public Integer requestId;
+    public Integer requestId; // this is used in splittransaction. not sure that this is the correct place
 
-    private static final int ID_LOADER_CATEGORYSUB = 0;
+    private static final int ID_LOADER_NESTEDCATEGORY = 0;
 
-    private static final String KEY_ID_GROUP = "CategorySubCategory:idGroup";
-    private static final String KEY_CUR_FILTER = "CategorySubCategory:curFilter";
-    // table or query
-    private static QueryNestedCategory mQuery;
-    private int mLayout;
-//    private long mIdGroupChecked = ExpandableListView.INVALID_POSITION;
+    private static final int ORDER_BY_NAME = 0;
+    private static final int ORDER_BY_USAGE = 1;
+    private static final int ORDER_BY_RECENT = 2;
+    private static final String SORT_BY_NAME = "UPPER(" + QueryNestedCategory.CATEGNAME + ")";
+    // note use T. for resovle name from dinamic from
+    private static final String SORT_BY_USAGE = "(SELECT COUNT(*) \n" +
+            "FROM CHECKINGACCOUNT_V1 \n" +
+            "WHERE T.CATEGID = CHECKINGACCOUNT_V1.CATEGID\n" +
+            "  AND (CHECKINGACCOUNT_V1.DELETEDTIME IS NULL OR CHECKINGACCOUNT_V1.DELETEDTIME = '')) DESC";
+    private static final String SORT_BY_RECENT = "(SELECT max( TRANSDATE ) \n" +
+            " FROM CHECKINGACCOUNT_V1 \n" +
+            " WHERE T.CATEGID = CHECKINGACCOUNT_V1.CATEGID \n" +
+            "   AND (CHECKINGACCOUNT_V1.DELETEDTIME IS NULL OR CHECKINGACCOUNT_V1.DELETEDTIME = '') ) DESC";
 
-    private List<Category> mCategories;
+    private static final int NAVMODE_UNKNOW = -1;
+    private static final int NAVMODE_LIST = 0;
+    private static final int NAVMODE_TREE = 1;
+
+
+    //    private Context mContext;
     private String mCurFilter;
+    private int levelMode = NAVMODE_UNKNOW;
+    private long rootCategoryId = -1;
+
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+        setSearchMenuVisible(true);
 
-        // create category adapter
-        mQuery = new QueryNestedCategory(getActivity());
-
-        mCategories = new ArrayList<>();
-
-        if (savedInstanceState != null) {
-            restoreInstanceState(savedInstanceState);
+        levelMode = (new AppSettings(getActivity()).getCategoryNavMode());
+        if (levelMode == NAVMODE_UNKNOW) {
+/*
+            AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+            builder.setTitle(R.string.attention)
+                    .setIcon(new UIHelper(getActivity()).getIcon(FontAwesome.Icon.faw_question))
+                    .setMessage(R.string.category_nav_mode)
+                    .setPositiveButton(R.string.remember_later, (dialog, which) -> {
+                    })
+                    .setNegativeButton(R.string.dismiss, (dialog, which) -> {
+                        new AppSettings(getActivity()).setCategoryNavMode(levelMode);
+                    })
+                    .show();
+ */
+            levelMode = NAVMODE_TREE;
+            new AppSettings(getActivity()).setCategoryNavMode(levelMode);
         }
-
-        setShowMenuItemSearch(true);
-
-        setHasOptionsMenu(true);
+        rootCategoryId = -1; // reset filter
 
         // Focus on search menu if set in preferences.
         AppSettings settings = new AppSettings(getActivity());
@@ -110,48 +139,189 @@ public class NestedCategoryListFragment
 
         setEmptyText(getActivity().getResources().getString(R.string.category_empty_list));
 
-        /*
-            Define the layout.
-            Show category selector (arrow) when used as a picker.
-            Show simple list when opened independently.
-        */
-        mLayout = R.layout.simple_expandable_list_item_selector;
+//        int layout = android.R.layout.simple_list_item_1;
+        int layout = R.layout.simple_list_item_1_with_selector;
 
-        // manage context menu
-        registerForContextMenu(getExpandableListView());
+        // associate adapter
+//        MoneySimpleCursorAdapter adapter = new MoneySimpleCursorAdapter(getActivity(),
+//                layout, null, new String[]{QueryNestedCategory.CATEGNAME, QueryNestedCategory.ID},
+//                new int[]{R.id.text1, R.id.selector}, 0);
+        MoneySimpleCursorAdapter adapter = new MoneySimpleCursorAdapter(getActivity(),
+                layout, null, new String[]{QueryNestedCategory.ID},
+                new int[]{R.id.single_row}, 0);
 
-        getExpandableListView().setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+        adapter.setViewBinder((aView, aCursor, aColumnIndex) -> {
+            NestedCategoryEntity nestedCategory = new NestedCategoryEntity();
+            nestedCategory.loadFromCursor(aCursor);
+
+            aView.setTag(nestedCategory.getId());
+
+            TextView foldericon = aView.findViewById(R.id.foldericon);
+            TextView textView = aView.findViewById(R.id.text1);
+            TextView selector = aView.findViewById(R.id.selector);
+
+            textView.setVisibility(View.VISIBLE);
+            if (levelMode == NAVMODE_LIST || !TextUtils.isEmpty(mCurFilter)) {
+                foldericon.setVisibility(View.GONE);
+//                selector.setVisibility(View.GONE);
+            } else {
+                foldericon.setVisibility(View.VISIBLE);
+                // set foldericon
+                if (rootCategoryId == nestedCategory.getId()) {
+                    // this is actual root
+                    foldericon.setText("x"); // <
+                } else if (nestedCategory.hasChildren()) {
+                    foldericon.setText("  C");
+                } else {
+                    foldericon.setText(" ");
+                }
+
+            }
+
+            selector.setVisibility(View.VISIBLE);
+            if (mAction.equals(Intent.ACTION_PICK)) {
+                // pick
+                selector.setText("o");
+            } else {
+                selector.setText("j");
+            }
+
+            if (mAction.equals(Intent.ACTION_PICK)) {
+                selector.setOnClickListener(v -> {
+                    sendResultToActivity(nestedCategory.getId(), nestedCategory.getCategoryName());
+                });
+            } else {
+                selector.setOnClickListener(v -> {
+                    onListItemLongClick(getListView(), v, getListView().getPositionForView(v), nestedCategory.getId());
+                });
+
+            }
+            foldericon.setOnClickListener(v -> {
+                onListItemClick(getListView(), v, getListView().getPositionForView(v), nestedCategory.getId());
+            });
+
+            boolean active = nestedCategory.getActiveAsBoolean();
+            CharSequence text;
+            if (levelMode != NAVMODE_LIST && TextUtils.isEmpty(mCurFilter)) {
+                if (rootCategoryId != nestedCategory.getParentId() || rootCategoryId == -1) {
+                    // this is actual root
+                    text = nestedCategory.getCategoryName();
+                } else {
+                    text = "  " + nestedCategory.getBasename();
+                }
+            } else {
+                text = nestedCategory.getCategoryName();
+            }
+            if (!TextUtils.isEmpty(adapter.getHighlightFilter())) {
+                text = adapter.getCore().highlight(adapter.getHighlightFilter(), text.toString());
+            }
+            if (!active) {
+                textView.setText(Html.fromHtml("<i>" + text + " [inactive]</i>", Html.FROM_HTML_MODE_COMPACT));
+            } else {
+                textView.setText(text);
+            }
+            return true;
+        });
+
+
+        // set adapter
+        setListAdapter(adapter);
+
+        registerForContextMenu(getListView());
+        getListView().setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+
         setListShown(false);
 
-        addListClickHandlers();
-
         // start loader
-        getLoaderManager().initLoader(ID_LOADER_CATEGORYSUB, null, this);
+//        LoaderManager.getInstance(getActivity()).initLoader(ID_LOADER_NESTEDCATEGORY, null, this);
+        getLoaderManager().initLoader(ID_LOADER_NESTEDCATEGORY, null, this);
 
-        setFloatingActionButtonVisible(true);
-        setFloatingActionButtonAttachListView(true);
-
-        // Hide default group indicator
-        getExpandableListView().setGroupIndicator(null);
-    }
-
-    private void restoreInstanceState(Bundle savedInstanceState) {
-        if (savedInstanceState.containsKey(KEY_ID_GROUP)) {
-//            mIdGroupChecked = savedInstanceState.getInt(KEY_ID_GROUP);
-        }
-        if (savedInstanceState.containsKey(KEY_CUR_FILTER)) {
-            mCurFilter = savedInstanceState.getString(KEY_CUR_FILTER, "");
-        }
+        setFabVisible(true);
     }
 
     @Override
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenu.ContextMenuInfo menuInfo) {
-        ExpandableListView.ExpandableListContextMenuInfo info = (ExpandableListView.ExpandableListContextMenuInfo) menuInfo;
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_sort, menu);
 
-//        int type = ExpandableListView.getPackedPositionType(info.packedPosition);
-        int group = ExpandableListView.getPackedPositionGroup(info.packedPosition);
+        switch ((new AppSettings(getActivity())).getCategorySort()) {
+            case ORDER_BY_USAGE:
+                menu.findItem(R.id.menu_sort_usage).setChecked(true);
+                break;
+            case ORDER_BY_RECENT:
+                menu.findItem(R.id.menu_sort_recent).setChecked(true);
+                break;
+            default:
+                menu.findItem(R.id.menu_sort_name).setChecked(true);
+                break;
+        }
+        if (mAction.equals(Intent.ACTION_PICK)) {
+            menu.findItem(R.id.menu_show_inactive).setVisible(false);
+        } else {
+            menu.findItem(R.id.menu_show_inactive).setVisible(true);
+            menu.findItem(R.id.menu_show_inactive).setChecked((new AppSettings(getActivity())).getShowInactive());
+        }
 
-        menu.setHeaderTitle(mCategories.get(group).getName());
+        // add menu option for navigatio
+        MenuItem menuNavigation = menu.findItem(R.id.menu_sort).getSubMenu().add("Navigation Mode");
+        menuNavigation.setCheckable(true);
+        menuNavigation.setChecked(levelMode != NAVMODE_LIST);
+        menuNavigation.setOnMenuItemClickListener(item -> {
+            levelMode = (levelMode == NAVMODE_LIST ? NAVMODE_TREE : NAVMODE_LIST);
+            new AppSettings(getActivity()).setCategoryNavMode(levelMode);
+            item.setChecked(levelMode != NAVMODE_LIST);
+            rootCategoryId = -1;
+            restartLoader();
+            return true;
+        });
+    }
+
+    @Override
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
+        AppSettings settings = new AppSettings(getActivity());
+        if (item.getItemId() == android.R.id.home ) {
+            Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+            // we wont to invalidate cursor, so if back is pressed no item is select
+            if (cursor != null ) {
+                cursor.moveToPosition(-1);
+            }
+            // and continue with super
+        }
+
+        if (item.getItemId() == R.id.menu_sort_name ||
+                item.getItemId() == R.id.menu_sort_usage ||
+                item.getItemId() == R.id.menu_sort_recent) {
+            if (item.getItemId() == R.id.menu_sort_usage) {
+                settings.setCategorySort(ORDER_BY_USAGE);
+            } else if (item.getItemId() == R.id.menu_sort_recent) {
+                settings.setCategorySort(ORDER_BY_RECENT);
+            } else {
+                settings.setCategorySort(ORDER_BY_NAME);
+            }
+            item.setChecked(true);
+            // restart search
+            restartLoader();
+            return true;
+        }
+
+        if (item.getItemId() == R.id.menu_show_inactive) {
+            item.setChecked(!item.isChecked());
+            settings.setShowInactive(item.isChecked());
+            // restart search
+            restartLoader();
+            return true;
+        }
+        return super.old_onOptionsItemSelected(item);
+    }
+
+    @SuppressLint("Range")
+    @Override
+    public void onCreateContextMenu(ContextMenu menu, @NonNull View v, ContextMenu.ContextMenuInfo menuInfo) {
+        AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) menuInfo;
+
+        Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+        cursor.moveToPosition(info.position);
+        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndexOrThrow(QueryNestedCategory.CATEGNAME)));
 
         // context menu from resource
         menu.add(Menu.NONE, ContextMenuIds.ADD_SUB.getId(), Menu.NONE, getString(R.string.add_subcategory));
@@ -159,20 +329,29 @@ public class NestedCategoryListFragment
         menu.add(Menu.NONE, ContextMenuIds.DELETE.getId(), Menu.NONE, getString(R.string.delete));
         menu.add(Menu.NONE, ContextMenuIds.VIEW_TRANSACTIONS.getId(), Menu.NONE, getString(R.string.view_transactions));
         menu.add(Menu.NONE, ContextMenuIds.VIEW_TRANSACTIONS_SUB.getId(), Menu.NONE, getString(R.string.view_transactions_sub));
+        menu.add(Menu.NONE, ContextMenuIds.SWITCH_ACTIVE.getId(), Menu.NONE, getString(R.string.switch_active));
     }
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        ExpandableListView.ExpandableListContextMenuInfo info = (ExpandableListView.ExpandableListContextMenuInfo) item.getMenuInfo();
+        AdapterView.AdapterContextMenuInfo info;
+        if (item.getMenuInfo() instanceof AdapterView.AdapterContextMenuInfo) {
+            info = (AdapterView.AdapterContextMenuInfo) item.getMenuInfo();
+        } else {
+            return false;
+        }
 
-//        int type = ExpandableListView.getPackedPositionType(info.packedPosition);
-        int group = ExpandableListView.getPackedPositionGroup(info.packedPosition);
+        Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+        cursor.moveToPosition(info.position);
 
-        Category category = mCategories.get(group);
-        // category dovrebbe puntare alla riga che abbiamo scelto
+        NestedCategoryEntity nestedCategory = new NestedCategoryEntity();
+        nestedCategory.loadFromCursor(cursor);
+
+        Category category = nestedCategory.asCategory();
 
         // manage select menu
         ContextMenuIds menuId = ContextMenuIds.get(item.getItemId());
+        if (menuId == null) return false;
         switch (menuId) {
             case ADD_SUB:
                 Category newCat = new Category();
@@ -181,13 +360,8 @@ public class NestedCategoryListFragment
                         newCat);
                 break;
             case EDIT:
-                if (category.getParentId() <= 0) {
-                    showDialogEditCategoryName(SQLTypeTransaction.UPDATE,
-                            category);
-                } else {
-                    showDialogEditSubCategoryName(SQLTypeTransaction.UPDATE,
-                            category);
-                }
+                showDialogEditSubCategoryName(SQLTypeTransaction.UPDATE,
+                        category);
                 break;
 
             case DELETE:
@@ -207,8 +381,120 @@ public class NestedCategoryListFragment
                 }
 
                 showSearchActivityFor(parameters);
+                break;
+            case SWITCH_ACTIVE:
+                category.setActive(!category.getActive());
+                CategoryService service = new CategoryService(getActivity());
+                service.update(category);
+                restartLoader();
+                break;
         }
         return false;
+    }
+
+
+    // Data loader
+
+    @Override
+    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
+        if (id == ID_LOADER_NESTEDCATEGORY) {// update id selected
+            if ( !TextUtils.isEmpty(mCurFilter) && mCurFilter.equalsIgnoreCase("%") ) {
+                mCurFilter = "";
+            }
+            // load data
+            String whereClause = "";
+            String[] selectionArgs = new String[]{};
+
+            if (levelMode == NAVMODE_TREE ) {
+                if (!TextUtils.isEmpty(whereClause)) {
+                    whereClause += " AND ";
+                }
+                if ( TextUtils.isEmpty(mCurFilter ) ) {
+                    whereClause += "(" + QueryNestedCategory.PARENTID + " = ?  OR " + QueryNestedCategory.CATEGID + " = ? )";
+                    selectionArgs = ArrayUtils.add(selectionArgs, String.valueOf(rootCategoryId));
+                    selectionArgs = ArrayUtils.add(selectionArgs, String.valueOf(rootCategoryId));
+                } else {
+                    // search mode with level
+                    whereClause += "(" + QueryNestedCategory.FULLCATID + " LIKE ? )";
+                    if (rootCategoryId == -1) {
+                        selectionArgs = ArrayUtils.add(selectionArgs, ":%:");
+                    } else {
+                        StringBuilder builder = new StringBuilder();
+                        builder.append(":");
+                        builder.append(rootCategoryId);
+                        builder.append(":%");
+                        selectionArgs = ArrayUtils.add(selectionArgs,builder.toString());
+                    }
+                }
+            }
+
+            if (mAction == Intent.ACTION_PICK
+                    || !(new AppSettings(getContext())).getShowInactive()) {
+                if (!TextUtils.isEmpty(whereClause)) {
+                    whereClause += " AND ";
+                }
+                whereClause += "ACTIVE <> 0";
+            }
+            if (!TextUtils.isEmpty(mCurFilter)) {
+                if (!TextUtils.isEmpty(whereClause)) {
+                    whereClause += " AND ";
+                }
+                whereClause += QueryNestedCategory.CATEGNAME + " LIKE ?";
+                selectionArgs = ArrayUtils.add(selectionArgs, mCurFilter + "%");
+            }
+            QueryNestedCategory repo = new QueryNestedCategory(getActivity());
+            String sort;
+            switch ((new AppSettings(getContext())).getCategorySort()) {
+                case ORDER_BY_USAGE:
+                    sort = SORT_BY_USAGE;
+                    break;
+                case ORDER_BY_RECENT:
+                    sort = SORT_BY_RECENT;
+                    break;
+                default:
+                    sort = SORT_BY_NAME;
+                    break;
+            }
+            Select query = new Select(repo.getAllColumns())
+                    .where(whereClause, selectionArgs)
+                    .orderBy(sort);
+
+            return new MmxCursorLoader(getActivity(), repo.getUri(), query);
+        }
+        return null;
+    }
+
+    @Override
+    public void onLoaderReset(@NonNull Loader<Cursor> loader) {
+        MoneySimpleCursorAdapter adapter = (MoneySimpleCursorAdapter) getListAdapter();
+        adapter.changeCursor(null);
+    }
+
+    @Override
+    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor data) {
+        if (data == null) return;
+
+        if (loader.getId() == ID_LOADER_NESTEDCATEGORY) {
+            MoneySimpleCursorAdapter adapter = (MoneySimpleCursorAdapter) getListAdapter();
+            String highlightFilter = mCurFilter != null
+                    ? mCurFilter.replace("%", "")
+                    : "";
+            adapter.setHighlightFilter(highlightFilter);
+            adapter.changeCursor(data);
+
+            if (isResumed()) {
+                setListShown(true);
+                if (data.getCount() <= 0 && getFloatingActionButton() != null) {
+                    setFabVisible(true);
+                }
+            } else {
+                try {
+                    setListShownNoAnimation(true);
+                } catch (Exception e) {
+
+                }
+            }
+        }
     }
 
     @Override
@@ -220,152 +506,108 @@ public class NestedCategoryListFragment
         restartLoader();
         return true;
     }
-
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (getExpandableListAdapter() != null && getExpandableListAdapter().getGroupCount() > 0) {
-            outState.putLong(KEY_ID_GROUP, ((CategoryExpandableListAdapter) getExpandableListAdapter()).getIdGroupChecked());
-            outState.putString(KEY_CUR_FILTER, mCurFilter);
-        }
-    }
-
-    // Data loader
-
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        if (id == ID_LOADER_CATEGORYSUB) {// update id selected
-            if (getExpandableListAdapter() != null && getExpandableListAdapter().getGroupCount() > 0) {
-                CategoryExpandableListAdapter adapter = (CategoryExpandableListAdapter) getExpandableListAdapter();
-//                mIdGroupChecked = adapter.getIdGroupChecked();
-            }
-            // clear arraylist and hashmap
-            mCategories.clear();
-
-            // load data
-            String whereClause = null;
-            String[] selectionArgs = null;
-            if (!TextUtils.isEmpty(mCurFilter)) {
-                whereClause = QueryNestedCategory.CATEGNAME + " LIKE ?";
-                selectionArgs = new String[]{mCurFilter + "%"};
-            }
-            Select query = new Select(mQuery.getAllColumns())
-                    .where(whereClause, selectionArgs)
-                    .orderBy(QueryNestedCategory.CATEGNAME);
-
-            return new MmxCursorLoader(getActivity(), mQuery.getUri(), query);
-        }
-        return null;
-    }
-
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
-        if (loader.getId() == ID_LOADER_CATEGORYSUB) {// clear the data storage collections.
-            mCategories.clear();
-        }
-    }
-
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-        if (loader.getId() == ID_LOADER_CATEGORYSUB) {
-            setListAdapter(getAdapter(data));
-
-            if (isResumed()) {
-                setListShown(true);
-
-                boolean noData = data == null || data.getCount() <= 0;
-                if (noData && getFloatingActionButton() != null) {
-                    getFloatingActionButton().show(true);
-                }
-            } else {
-                setListShownNoAnimation(true);
-            }
-
-        }
-    }
-
     // Other
 
     @Override
     protected void setResult() {
         if (Intent.ACTION_PICK.equals(mAction)) {
-            if (getExpandableListAdapter() == null) return;
-
-            Intent result = null;
-
-            if (getExpandableListAdapter() instanceof CategoryExpandableListAdapter) {
-                CategoryExpandableListAdapter adapter = (CategoryExpandableListAdapter) getExpandableListAdapter();
-                long categId = adapter.getIdGroupChecked();
-
-                if (categId == ExpandableListView.INVALID_POSITION) return;
-                for (int groupIndex = 0; groupIndex < mCategories.size(); groupIndex++) {
-                    if (mCategories.get(groupIndex).getId() == categId) {
-                        result = new Intent();
-                        result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGID, categId);
-                        result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME,
-                                mCategories.get(groupIndex).getName());
-                        result.putExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGID, Constants.NOT_SET);
-                        result.putExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGNAME, "");
-                        break;
-                    }
-                }
-            }
-
-            if (result != null) {
-                result.putExtra(CategoryListActivity.KEY_REQUEST_ID, this.requestId);
-
-                getActivity().setResult(Activity.RESULT_OK, result);
+            // Cursor that is already in the desired position, because positioned in the event onListItemClick
+            Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+            // check if cursor is null to be sure
+            if ( cursor == null || cursor.getCount() == 0 || cursor.getPosition() == -1) {
+                // no record or no record selected
+                sendResultToActivity(-1, null);
             } else {
-                getActivity().setResult(Activity.RESULT_CANCELED);
+                @SuppressLint("Range") long id = cursor.getLong(cursor.getColumnIndexOrThrow(QueryNestedCategory.CATEGID));
+                @SuppressLint("Range") String name = cursor.getString(cursor.getColumnIndexOrThrow(QueryNestedCategory.CATEGNAME));
+                sendResultToActivity(id, name);
             }
+
+            return;
         }
+
+        getActivity().setResult(CategoryListActivity.RESULT_CANCELED);
+
     }
+
+    private void sendResultToActivity(long id, String name) {
+        Intent result = new Intent();
+        result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGID, id);
+        result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME, name);
+
+        result.putExtra(CategoryListActivity.KEY_REQUEST_ID, this.requestId);
+
+        getActivity().setResult(AppCompatActivity.RESULT_OK, result);
+
+        getActivity().finish();
+    }
+
 
     @Override
     public String getSubTitle() {
         return getString(R.string.categories);
     }
 
-    @Override
-    public void onFloatingActionButtonClickListener() {
-        showTypeSelectorDialog();
+    public void onFloatingActionButtonClicked() {
+        String search = !TextUtils.isEmpty(mCurFilter) ? mCurFilter.replace("%", "") : "";
+        Category category = new Category();
+        category.setName(search);
+        showDialogEditSubCategoryName(SQLTypeTransaction.INSERT, category);
     }
 
-    @SuppressLint("Range")
-    public CategoryExpandableListAdapter getAdapter(Cursor data) {
-        if (data == null) return null;
-
-        mCategories.clear();
-        // create core and fixed string filter to highlight
-        Core core = new Core(getActivity().getApplicationContext());
-        String filter = mCurFilter != null ? mCurFilter.replace("%", "") : "";
-
-        long key = -1;
-
-        // reset cursor if getting back on the fragment.
-        if (data.getPosition() > 0) {
-            data.moveToPosition(Constants.NOT_SET_INT);
+    @Override
+    public void onListItemClick(ListView l, View v, int position, long id) {
+        if ( (mAction.equals(Intent.ACTION_PICK)) &&
+                !TextUtils.isEmpty(mCurFilter) && !mCurFilter.equalsIgnoreCase("%") ) {
+            // we hare in pick mode and search for text
+            // select item means return item to edit
+            setResult();
         }
+        super.onListItemClick(l, v, position, id);
+        if (levelMode == NAVMODE_LIST ||
+                !TextUtils.isEmpty(mCurFilter) && !mCurFilter.equalsIgnoreCase("%") ) {
+            onListItemLongClick(l, v, position, id);
+            return;
+        }
+        Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+        if (cursor != null) {
+            if (cursor.moveToPosition(position)) {
+                NestedCategoryEntity nestedCategory = new NestedCategoryEntity();
+                nestedCategory.loadFromCursor(cursor);
+                // if selected item is root level come back
+                if (nestedCategory.getCategoryId() == rootCategoryId) {
+                    rootCategoryId = nestedCategory.getParentId();
+                    restartLoader();
+                    return;
+                }
 
-        while (data.moveToNext()) {
-            if (key != data.getInt(data.getColumnIndex(QueryNestedCategory.CATEGID))) {
-                // update key
-                key = data.getInt(data.getColumnIndex(QueryNestedCategory.CATEGID));
-                // create instance category
-                NestedCategoryEntity category = new NestedCategoryEntity();
-                category.loadFromCursor(data);
-                category.setCategoryName(core.highlight(filter, category.getCategoryName()).toString());
-
-                // add list
-                mCategories.add(category.asCategory());
+                // if has children go to level
+                if (nestedCategory.hasChildren()) {
+                    rootCategoryId = nestedCategory.getCategoryId();
+                    restartLoader();
+                    return;
+                }
+                // no special handling. call long item
+                onListItemLongClick(l, v, position, id);
             }
-
         }
+    }
 
-        boolean showSelector = mAction.equals(Intent.ACTION_PICK);
-        CategoryExpandableListAdapter adapter = new CategoryExpandableListAdapter(getActivity(),
-                mLayout, mCategories, showSelector, true);
-        return adapter;
+    public void onListItemLongClick(ListView l, View v, int position, long id) {
+        super.onListItemLongClick(l, v, position, id);
+
+        // On select go back to the calling activity (if there is one)
+        if (getActivity().getCallingActivity() != null) {
+            Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
+            if (cursor != null) {
+                if (cursor.moveToPosition(position)) {
+                    setResultAndFinish();
+                }
+            }
+        } else {
+            // No calling activity, this is the independent tags view. Show context menu.
+            getActivity().openContextMenu(v);
+        }
     }
 
     // Private
@@ -374,7 +616,8 @@ public class NestedCategoryListFragment
      * Restart loader to view data
      */
     private void restartLoader() {
-        getLoaderManager().restartLoader(ID_LOADER_CATEGORYSUB, null, this);
+//        LoaderManager.getInstance(getActivity()).restartLoader(ID_LOADER_NESTEDCATEGORY, null, this);
+        getLoaderManager().restartLoader(ID_LOADER_NESTEDCATEGORY, null, this);
     }
 
     /**
@@ -439,65 +682,6 @@ public class NestedCategoryListFragment
     /**
      * Show alter binaryDialog, for create or edit new category
      */
-    private void showDialogEditCategoryName(final SQLTypeTransaction type, Category category) {
-        // inflate view
-        View viewDialog = LayoutInflater.from(getActivity()).inflate(R.layout.dialog_new_edit_category, null);
-
-        final EditText edtCategName = viewDialog.findViewById(R.id.editTextCategName);
-        // set category description
-        edtCategName.setText(category.getBasename());
-        if (!TextUtils.isEmpty(category.getBasename())) {
-            edtCategName.setSelection(category.getBasename().length());
-        }
-
-        int titleId = type.equals(SQLTypeTransaction.INSERT)
-                ? R.string.add_category
-                : R.string.edit_categoryName;
-
-        UIHelper ui = new UIHelper(getActivity());
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setView(viewDialog)
-                .setIcon(ui.getIcon(FontAwesome.Icon.faw_tags))
-                .setTitle(titleId)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        // get category description
-                        String name = edtCategName.getText().toString();
-                        CategoryService service = new CategoryService(getActivity());
-
-                        switch (type) {
-                            case INSERT:
-                                long insertResult = service.createNew(name, Constants.NOT_SET);
-
-                                if (insertResult <= 0) {
-                                    Toast.makeText(getActivity(), R.string.db_insert_failed, Toast.LENGTH_SHORT).show();
-                                }
-                                break;
-                            case UPDATE:
-                                long updateResult = service.update(category.getId(), name, Constants.NOT_SET);
-                                if (updateResult <= 0) {
-                                    Toast.makeText(getActivity(), R.string.db_update_failed, Toast.LENGTH_SHORT).show();
-                                }
-                                break;
-                        }
-                        // restart loader
-                        restartLoader();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                })
-                .show();
-    }
-
-    /**
-     * Show alter binaryDialog, for create or edit new category
-     */
     private void showDialogEditSubCategoryName(final SQLTypeTransaction type, Category category) {
 
         // inflate view
@@ -512,15 +696,19 @@ public class NestedCategoryListFragment
         }
 
         // Fill categories list.
-        final List<NestedCategoryEntity> categories = mQuery.getNestedCategoryEntities(null);
+        final List<NestedCategoryEntity> categories = (new QueryNestedCategory(getActivity())).getNestedCategoryEntities(null);
 
         ArrayList<String> categoryNames = new ArrayList<>();
         ArrayList<Long> categoryIds = new ArrayList<>();
+        // todo add -1 and "<root>" for moving at top level
+        categoryNames.add("<root>");
+        categoryIds.add(Constants.NOT_SET);
         for (NestedCategoryEntity category1 : categories) {
-            // do not include category itself and all children form parent list
-            if (category.getName() == null || !category1.getCategoryName().startsWith(category.getName())) {
+            // if edit do not include category itself and all children form parent list
+            if (type.equals(SQLTypeTransaction.INSERT) ||
+                    category.getName() == null || !category1.getCategoryName().startsWith(category.getName())) {
                 categoryIds.add(category1.getCategoryId());
-                categoryNames.add(category1.getCategoryName() );
+                categoryNames.add(category1.getCategoryName());
             }
         }
         ArrayAdapter<String> adapterCategory = new ArrayAdapter<>(getActivity(), android.R.layout.simple_spinner_item, categoryNames);
@@ -549,8 +737,8 @@ public class NestedCategoryListFragment
                         // check position
                         if (spnCategory.getSelectedItemPosition() == Spinner.INVALID_POSITION)
                             return;
-                        // get parent category id
-                        long parentID = categories.get(spnCategory.getSelectedItemPosition()).getCategoryId();
+                        // get parent category id from list of categories in spin
+                        long parentID = categoryIds.get(spnCategory.getSelectedItemPosition());
                         CategoryService service = new CategoryService(getActivity());
 
                         switch (type) {
@@ -562,6 +750,8 @@ public class NestedCategoryListFragment
                                 }
                                 break;
                             case UPDATE:
+                                // TODO: issue 2187. move sometime create id = parentid
+                                assert category.getId() != parentID;
                                 long updateResult = service.update(category.getId(), name, parentID);
                                 if (updateResult <= 0) {
                                     Toast.makeText(getActivity(), R.string.db_update_failed, Toast.LENGTH_SHORT).show();
@@ -581,64 +771,21 @@ public class NestedCategoryListFragment
                 .show();
     }
 
-    private void addListClickHandlers() {
-        // the list handlers available only when selecting a category.
-        if (mAction.equals(Intent.ACTION_PICK)) {
-
-            getExpandableListView().setOnGroupClickListener(new ExpandableListView.OnGroupClickListener() {
-
-                @Override
-                public boolean onGroupClick(ExpandableListView parent, View v, int groupPosition, long id) {
-                    if (getExpandableListAdapter() != null && getExpandableListAdapter() instanceof CategoryExpandableListAdapter) {
-                        CategoryExpandableListAdapter adapter = (CategoryExpandableListAdapter) getExpandableListAdapter();
-
-                        Category category = mCategories.get(groupPosition);
-
-                        adapter.setIdGroupChecked(category.getId());
-                        adapter.notifyDataSetChanged();
-
-                        setResultAndFinish();
-                    }
-                    return false;
-                }
-            });
-        }
-    }
-
-    /**
-     * Choose the item type: category / subcategory.
-     */
-    private void showTypeSelectorDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        builder.setTitle(R.string.choose_type)
-                .setSingleChoiceItems(R.array.category_type, -1, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        NestedCategoryEntity newCategory = new NestedCategoryEntity(-1, null, -1);
-                        if (which == 0) {
-                            showDialogEditCategoryName(SQLTypeTransaction.INSERT, newCategory.asCategory());
-                        } else {
-                            showDialogEditSubCategoryName(SQLTypeTransaction.INSERT, newCategory.asCategory());
-                        }
-
-                        dialog.dismiss();
-                    }
-                })
-                .setPositiveButton(android.R.string.ok, null) // null listener to prevent dialog from automatically dismissing
-                .setNeutralButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                })
-                .show();
-    }
 
     private void showSearchActivityFor(SearchParameters parameters) {
         Intent intent = new Intent(getActivity(), SearchActivity.class);
         intent.putExtra(SearchActivity.EXTRA_SEARCH_PARAMETERS, Parcels.wrap(parameters));
         intent.setAction(Intent.ACTION_INSERT);
         startActivity(intent);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // force reset loader on start. try to fix 2217, not the best code
+        // becouse normaly was call duble
+        restartLoader();
+
     }
 
 }

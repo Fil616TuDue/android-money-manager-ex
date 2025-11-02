@@ -16,35 +16,50 @@
  */
 package com.money.manager.ex.investment;
 
+import android.app.Activity;
 import android.content.Intent;
-import android.database.Cursor;
 import android.os.Bundle;
-import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.AdapterView;
+
+import android.view.ContextMenu;
+import android.widget.Toast;
 
 import com.money.manager.ex.R;
-import com.money.manager.ex.common.BaseListFragment;
-import com.money.manager.ex.common.MmxCursorLoader;
-import com.money.manager.ex.datalayer.Select;
-import com.money.manager.ex.datalayer.StockFields;
+import com.money.manager.ex.common.BaseRecyclerFragment;
+import com.money.manager.ex.core.ContextMenuIds;
+import com.money.manager.ex.core.MenuHelper;
 import com.money.manager.ex.datalayer.StockRepository;
+import com.money.manager.ex.domainmodel.Account;
 import com.money.manager.ex.domainmodel.Stock;
+import com.money.manager.ex.utils.MmxDate;
+import com.money.manager.ex.viewmodels.StockViewModel;
+import com.money.manager.ex.viewmodels.ViewModelFactory;
 
-import androidx.cursoradapter.widget.CursorAdapter;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.Objects;
 
 /**
  * Use the {@link PortfolioFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class PortfolioFragment
-    extends BaseListFragment {
+public class PortfolioFragment extends BaseRecyclerFragment {
 
-    private static final String ARG_ACCOUNT_ID = "accountId";
-    public static final int ID_LOADER = 1;
+    private static final String ARG_ACCOUNT_ID = "PortfolioFragment:accountId";
+
+    private StockViewModel viewModel;
+    private PortfolioListAdapter mAdapter;
+    private Long mAccountId;
+    private Account mAccount;
+    private Stock selectedStock;
+
+    private ActivityResultLauncher<Intent> editPriceLauncher;
+    private ActivityResultLauncher<Intent> editInvestmentLauncher;
 
     /**
      * Use this factory method to create a new instance of
@@ -61,68 +76,110 @@ public class PortfolioFragment
         return fragment;
     }
 
-    public PortfolioFragment() {
-        // Required empty public constructor
-    }
-
-    private Long mAccountId;
-
     @Override
     public String getSubTitle() {
-        return getString(R.string.portfolio);
+        return getString(R.string.portfolio) + (mAccount != null ? " : " + mAccount.getName() : "");
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (savedInstanceState != null && savedInstanceState.containsKey(ARG_ACCOUNT_ID)) {
-            // get data from saved instance state
-            mAccountId = savedInstanceState.getLong(ARG_ACCOUNT_ID);
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(ARG_ACCOUNT_ID)) {
+                mAccountId = savedInstanceState.getLong(ARG_ACCOUNT_ID);
+            }
         } else {
-            //if (getArguments() != null) {
-            mAccountId = getArguments().getLong(ARG_ACCOUNT_ID);
+            Bundle args = getArguments();
+            if (args != null) {
+                mAccountId = args.getLong(ARG_ACCOUNT_ID);
+            }
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        if (container == null) return null;
-
-        View view = inflater.inflate(R.layout.fragment_portfolio, container, false);
-
-        return view;
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        setupViewModel();
+        enableFab(true);
+        registerForContextMenu(getRecyclerView());
+        setupActivityResultLaunchers();
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onCreateContextMenu(@NonNull ContextMenu menu, @NonNull View v, ContextMenu.ContextMenuInfo menuInfo) {
+        super.onCreateContextMenu(menu, v, menuInfo);
 
-        setEmptyText(getString(R.string.no_stock_data));
-        setListShown(false);
+        menu.setHeaderTitle(selectedStock.getSymbol());
 
-        // create adapter
-        PortfolioCursorAdapter adapter = new PortfolioCursorAdapter(getActivity(), null);
-
-        initializeList();
-
-        setListAdapter(adapter);
-
-        initializeLoader();
-
-        // hide the title
-        // todo: uncomment this after setting the correct fragment type.
-//        ActionBar actionBar = getActionBar();
-//        if (actionBar != null) {
-//            actionBar.setDisplayShowTitleEnabled(false);
-//        }
-
-        setFloatingActionButtonVisible(true);
-        attachFloatingActionButtonToListView();
+        MenuHelper menuHelper = new MenuHelper(requireActivity(), menu);
+        menuHelper.addToContextMenu(ContextMenuIds.DownloadPrice);
+        menuHelper.addToContextMenu(ContextMenuIds.EditPrice);
     }
 
     @Override
-    public void onFloatingActionButtonClicked() {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
+        if (selectedStock == null) return false;
+
+        ContextMenuIds menuId = ContextMenuIds.get(item.getItemId());
+
+        if (Objects.requireNonNull(menuId) == ContextMenuIds.EditPrice) {
+            openEditPriceActivity(selectedStock);
+            return true;
+        } else if (Objects.requireNonNull(menuId) == ContextMenuIds.DownloadPrice) {
+            viewModel.downloadStockPrice(selectedStock.getSymbol());
+            return true;
+        }
+
+        return super.onContextItemSelected(item);
+    }
+
+    @Override
+    protected int getLayoutId() {
+        return R.layout.fragment_portfolio;
+    }
+
+    @Override
+    protected RecyclerView.Adapter<?> createAdapter() {
+        mAdapter = new PortfolioListAdapter(getActivity());
+        mAdapter.setOnItemClickListener(this::openEditInvestmentActivity);
+        mAdapter.setOnItemLongClickListener((stock, view) -> {
+            selectedStock = stock;
+            requireActivity().openContextMenu(view);
+        });
+
+        return mAdapter;
+    }
+
+    private void setupViewModel() {
+        StockRepository repository = new StockRepository(requireContext());
+        ViewModelFactory factory = new ViewModelFactory(requireActivity().getApplication(), repository);
+        viewModel = new ViewModelProvider(requireActivity(), factory).get(StockViewModel.class);
+
+        viewModel.getStocks().observe(getViewLifecycleOwner(), stocks -> {
+            mAdapter.submitList(stocks);
+            checkEmpty();
+        });
+
+        viewModel.getLatestDownloadedPrice().observe(getViewLifecycleOwner(), priceModel -> {
+            if (priceModel != null) {
+                Toast.makeText(getContext(),
+                        "Downloaded: " + priceModel.symbol + " @ " + priceModel.price,
+                        Toast.LENGTH_SHORT).show();
+                viewModel.loadStocks(mAccountId);
+            }
+        });
+
+        viewModel.getAccount().observe(getViewLifecycleOwner(), account -> {
+            mAccount = account;
+            mAdapter.setAccount(account);
+        });
+
+        viewModel.loadStocks(mAccountId);
+    }
+
+    @Override
+    public void onFabClicked() {
         openEditInvestmentActivity(null);
     }
 
@@ -133,66 +190,10 @@ public class PortfolioFragment
         saveInstanceState.putLong(ARG_ACCOUNT_ID, mAccountId);
     }
 
-    // Private
-
-    private void initializeList() {
-        // e list item click.
-        getListView().setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                // Ignore the header row.
-                if (getListView().getHeaderViewsCount() > 0 && position == 0) return;
-
-                if (getListAdapter() != null && getListAdapter() instanceof PortfolioCursorAdapter) {
-                    Cursor cursor = (Cursor) getListAdapter().getItem(position);
-                    Stock stock = Stock.from(cursor);
-                    openEditInvestmentActivity(stock.getId());
-                }
-            }
-        });
-
-    }
-
-    private void initializeLoader() {
-        // initialize loader
-        getLoaderManager().initLoader(ID_LOADER, getArguments(), new LoaderManager.LoaderCallbacks<Cursor>() {
-            @Override
-            public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-                //animation
-                setListShown(false);
-
-                StockRepository repo = new StockRepository(getActivity());
-                Select query = new Select(repo.getAllColumns())
-                    .where(StockFields.HELDAT + " = " + args.getInt(ARG_ACCOUNT_ID))
-                    .orderBy(StockFields.SYMBOL);
-                //.orderBy(sort);
-
-                return new MmxCursorLoader(getActivity(), repo.getUri(), query);
-            }
-
-            @Override
-            public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-                CursorAdapter adapter = (CursorAdapter) getListAdapter();
-                adapter.changeCursor(data);
-
-                if (isResumed()) {
-                    setListShown(true);
-
-                    if (getFloatingActionButton() != null) {
-                        getFloatingActionButton().show(true);
-                    }
-                } else {
-                    setListShownNoAnimation(true);
-                }
-                // update the header
-//   todo     displayHeaderData();
-            }
-
-            @Override
-            public void onLoaderReset(Loader<Cursor> loader) {
-                ((CursorAdapter) getListAdapter()).changeCursor(null);
-            }
-        });
+    @Override
+    public void onResume() {
+        super.onResume();
+        viewModel.loadStocks(mAccountId);
     }
 
     private void openEditInvestmentActivity(Long stockId) {
@@ -200,7 +201,37 @@ public class PortfolioFragment
         intent.putExtra(InvestmentTransactionEditActivity.ARG_ACCOUNT_ID, mAccountId);
         intent.putExtra(InvestmentTransactionEditActivity.ARG_STOCK_ID, stockId);
         intent.setAction(Intent.ACTION_INSERT);
-        startActivity(intent);
+        editInvestmentLauncher.launch(intent);
     }
 
+    private void openEditPriceActivity(Stock stock) {
+        Intent intent = new Intent(getActivity(), PriceEditActivity.class);
+        intent.putExtra(EditPriceDialog.ARG_ACCOUNT, stock.getHeldAt());
+        intent.putExtra(EditPriceDialog.ARG_SYMBOL, stock.getSymbol());
+        intent.putExtra(EditPriceDialog.ARG_PRICE, stock.getCurrentPrice().toString());
+        intent.putExtra(PriceEditActivity.ARG_CURRENCY_ID, mAccount.getCurrencyId());
+        String dateString = new MmxDate().toIsoDateString();
+        intent.putExtra(EditPriceDialog.ARG_DATE, dateString);
+        editPriceLauncher.launch(intent);
+    }
+
+    private void setupActivityResultLaunchers() {
+        editPriceLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        viewModel.loadStocks(mAccountId);
+                    }
+                }
+        );
+
+        editInvestmentLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        viewModel.loadStocks(mAccountId);
+                    }
+                }
+        );
+    }
 }

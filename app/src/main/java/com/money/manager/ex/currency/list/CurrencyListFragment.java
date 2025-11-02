@@ -60,6 +60,7 @@ import org.greenrobot.eventbus.Subscribe;
 import java.util.ArrayList;
 import java.util.List;
 
+import androidx.annotation.NonNull;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 
@@ -100,7 +101,7 @@ public class CurrencyListFragment
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // todo initializeSwipeToRefresh();
 
         return super.onCreateView(inflater, container, savedInstanceState);
@@ -132,7 +133,7 @@ public class CurrencyListFragment
 
         setEmptyText(requireActivity().getResources().getString(R.string.currencies_empty));
 
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
 
         // create and link the adapter
         CurrencyListAdapter adapter = new CurrencyListAdapter(getActivity(), null);
@@ -145,20 +146,20 @@ public class CurrencyListFragment
 
         // for some reason, the onViewCreated does not fire when expected.
         setupFloatingActionButton(requireView());
-        attachFloatingActionButtonToListView();
-        setFloatingActionButtonVisible(true);
+        setFabVisible(true);
     }
 
     @Override
-    public void onViewCreated(View view, Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         registerForContextMenu(getListView());
     }
 
     // Menu.
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_currency_formats_list_activity, menu);
 
         UIHelper ui = new UIHelper(getActivity());
@@ -172,7 +173,8 @@ public class CurrencyListFragment
     }
 
     @Override
-    public void onPrepareOptionsMenu(Menu menu) {
+    public void old_onPrepareOptionsMenu(@NonNull Menu menu) {
+        super.old_onPrepareOptionsMenu(menu);
         MenuItem showOnlyUsed = menu.findItem(R.id.menu_show_used);
         if (showOnlyUsed != null) {
             showOnlyUsed.setChecked(mShowOnlyUsedCurrencies);
@@ -180,7 +182,7 @@ public class CurrencyListFragment
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
         CurrencyUIFeatures ui = new CurrencyUIFeatures(getActivity());
 
         switch (item.getItemId()) {
@@ -206,7 +208,7 @@ public class CurrencyListFragment
                 }
                 break;
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
     }
 
     // Context menu
@@ -219,7 +221,7 @@ public class CurrencyListFragment
         Cursor cursor = ((CurrencyListAdapter) getListAdapter()).getCursor();
         cursor.moveToPosition(info.position);
         // set currency name
-        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndex(Currency.CURRENCYNAME)));
+        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndexOrThrow(Currency.CURRENCYNAME)));
 
         // compose context menu
         String[] menuItems = getResources().getStringArray(R.array.context_menu_currencies);
@@ -238,7 +240,7 @@ public class CurrencyListFragment
         } else {
             cursor.moveToFirst();
         }
-        @SuppressLint("Range") long currencyId = cursor.getLong(cursor.getColumnIndex(Currency.CURRENCYID));
+        @SuppressLint("Range") long currencyId = cursor.getLong(cursor.getColumnIndexOrThrow(Currency.CURRENCYID));
 
         CurrencyUIFeatures ui = new CurrencyUIFeatures(getActivity());
 
@@ -295,9 +297,9 @@ public class CurrencyListFragment
 
                     result = new Intent();
                     result.putExtra(CurrencyListActivity.INTENT_RESULT_CURRENCYID,
-                            cursor.getLong(cursor.getColumnIndex(Currency.CURRENCYID)));
+                            cursor.getLong(cursor.getColumnIndexOrThrow(Currency.CURRENCYID)));
                     result.putExtra(CurrencyListActivity.INTENT_RESULT_CURRENCYNAME,
-                            cursor.getString(cursor.getColumnIndex(Currency.CURRENCYNAME)));
+                            cursor.getString(cursor.getColumnIndexOrThrow(Currency.CURRENCYNAME)));
 
                     getActivity().setResult(Activity.RESULT_OK, result);
 
@@ -469,7 +471,7 @@ public class CurrencyListFragment
                     if (isResumed()) {
                         setListShown(true);
                         if (data != null && data.getCount() <= 0 && getFloatingActionButton() != null)
-                            getFloatingActionButton().show(true);
+                            setFabVisible(true);
                     } else {
                         setListShownNoAnimation(true);
                     }

@@ -75,9 +75,6 @@ public class UnitTestHelper {
         Intent result = new Intent();
         result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGID, categoryId);
         result.putExtra(CategoryListActivity.INTENT_RESULT_CATEGNAME, categoryName);
-        result.putExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGID, subCategId);
-        result.putExtra(CategoryListActivity.INTENT_RESULT_SUBCATEGNAME, subCategoryName);
-
         return result;
     }
 
@@ -121,7 +118,7 @@ public class UnitTestHelper {
     public static void setDefaultCurrency(String symbol) {
         CurrencyRepository repo = new CurrencyRepository(getContext());
         Currency currency = repo.loadCurrency(symbol);
-        long id = currency.getCurrencyId();
+        long id = currency.getId();
         setDefaultCurrency(id);
     }
 

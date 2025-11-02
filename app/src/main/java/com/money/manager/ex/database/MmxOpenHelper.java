@@ -21,13 +21,12 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import com.google.common.io.Files;
 import com.money.manager.ex.Constants;
-// import com.money.manager.ex.sqlite3mc.SupportFactory;
-import net.sqlcipher.database.SupportFactory;
 import com.money.manager.ex.MmexApplication;
 import com.money.manager.ex.R;
 import com.money.manager.ex.core.Core;
@@ -38,6 +37,8 @@ import com.money.manager.ex.datalayer.InfoRepositorySql;
 import com.money.manager.ex.domainmodel.Info;
 import com.money.manager.ex.servicelayer.InfoService;
 import com.money.manager.ex.utils.MmxFileUtils;
+
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -53,8 +54,8 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
     /**
      * Database schema version.
      */
-    private static final int DATABASE_VERSION = 19;
-    private String dbPath;
+    private static final int DATABASE_VERSION = 20;
+    private final String dbPath;
 
     // Dynamic
 
@@ -70,6 +71,7 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
 
         // Load the sqlite3mc native library.
         // System.loadLibrary("sqliteX");
+        System.loadLibrary("sqlcipher");
     }
 
     private final Context mContext;
@@ -93,7 +95,7 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
      * Called when the database is being created.
      * @param db Database instance.
      */
-    public void onCreate(SupportSQLiteDatabase db) {
+    public void onCreate(@NonNull SupportSQLiteDatabase db) {
         Timber.d("OpenHelper onCreate");
 
         try {
@@ -111,7 +113,7 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
 //        long version = db.getVersion();
     }
 
-    public void onUpgrade(SupportSQLiteDatabase db, int oldVersion, int newVersion) {
+    public void onUpgrade(@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
         Timber.d("Upgrading from version %d to %d", oldVersion, newVersion);
 
         try {
@@ -128,8 +130,12 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
         updateDatabase(db, oldVersion, newVersion);
     }
 
+    public void onDowngrade (@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
+        super.onDowngrade(db, oldVersion, newVersion);
+    }
+
     private SupportSQLiteDatabase getDatabase(boolean writable) {
-        SupportSQLiteOpenHelper.Factory factory = new SupportFactory(this.mPassword.getBytes());
+        SupportSQLiteOpenHelper.Factory factory = new SupportOpenHelperFactory(this.mPassword.getBytes());
         SupportSQLiteOpenHelper.Configuration configuration =
                 SupportSQLiteOpenHelper.Configuration.builder(mContext)
                         .name(this.dbPath)
@@ -274,7 +280,7 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
         long recordId = Constants.NOT_SET;
         boolean recordExists = currencyCursor.moveToFirst();
         if (recordExists) {
-            recordId = currencyCursor.getInt(currencyCursor.getColumnIndex(Info.INFOID));
+            recordId = currencyCursor.getInt(currencyCursor.getColumnIndexOrThrow(Info.INFOID));
         }
         currencyCursor.close();
 
@@ -308,7 +314,7 @@ public class MmxOpenHelper extends SupportSQLiteOpenHelper.Callback {
     }
 
     public SupportSQLiteOpenHelper provideSupportSQLiteOpenHelper() {
-        SupportSQLiteOpenHelper.Factory factory = new SupportFactory(this.mPassword.getBytes());
+        SupportSQLiteOpenHelper.Factory factory = new SupportOpenHelperFactory(this.mPassword.getBytes());
         SupportSQLiteOpenHelper.Configuration configuration =
                 SupportSQLiteOpenHelper.Configuration.builder(mContext)
                         .name(this.dbPath)

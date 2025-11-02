@@ -24,6 +24,7 @@ import android.content.Context;
 import android.database.Cursor;
 //import net.sqlcipher.database.SQLiteDatabase;
 import android.database.sqlite.SQLiteDatabase;
+import android.graphics.Color;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
@@ -40,7 +41,9 @@ import timber.log.Timber;
  * Access and manipulation of the info in the Info Table
  */
 public class InfoService
-    extends ServiceBase {
+    extends ServiceBase { // from master repo
+    String[] defaultColor = new String[]{"246,144,144", "229,196,146", "245,237,149",
+            "186,226,185", "135,190,219", "172,167,239", "212,138,215"};
 
     public InfoService(Context context) {
         super(context);
@@ -117,7 +120,7 @@ public class InfoService
             if (cursor == null) return null;
 
             if (cursor.moveToFirst()) {
-                ret = cursor.getString(cursor.getColumnIndex(Info.INFOVALUE));
+                ret = cursor.getString(cursor.getColumnIndexOrThrow(Info.INFOVALUE));
             }
             cursor.close();
         } catch (Exception e) {
@@ -165,4 +168,22 @@ public class InfoService
 
         return result;
     }
+
+    public int getColorNumberFromInfoKey(int n) {
+        String[] colors = getColorArrayFromInfoKey(n);
+        if ( colors == null ) return Color.TRANSPARENT;
+        return Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
+    }
+
+    public String[] getColorArrayFromInfoKey(int n) {
+        if ( n <= 0 || n > defaultColor.length ) { // fix issue #2528
+            return null;
+        }
+        String colorList = getInfoValue(String.format("USER_COLOR%d",n),"");
+        if ( colorList.isEmpty() ) {
+            colorList = defaultColor[n-1];
+        }
+        return colorList.split(",");
+    }
+
 }

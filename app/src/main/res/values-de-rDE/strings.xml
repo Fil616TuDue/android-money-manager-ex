@@ -47,7 +47,7 @@
     <!-- preferences -->
     <string name="preferences_general">Allgemein</string>
     <string name="preferences_perdatabase">Per-Datenbank</string>
-    <string name="preferences_dispaly">Design</string>
+    <string name="preferences_display">Design</string>
     <string name="preferences_behaviour">Verhalten</string>
     <string name="base_currency">Basiswährung</string>
     <string name="base_currency_changed">Standard-Währung geändert</string>
@@ -68,6 +68,9 @@
     <string name="auto_sync_via_wifi_summary">Automatische Synchronisierung nur mit aktiver WiFi-Verbindung.</string>
     <string name="sync_on_app_start">Synchronisiere beim Start</string>
     <string name="sync_on_start">Beim Start synchronisieren</string>
+    <string name="sync_merge_database">EXPERIMENTIEL: Datenbanken zusammenführen</string>
+    <string name="sync_merge_database_on_sync">Datenbankunterschiede beim Synchronisieren zusammenführen.</string>
+    <string name="sync_merge_dialog_msg_format"></string>
     <!-- Receive SMS strings -->
     <string name="title_sms_auto_trans">Banktransaktions-SMS bearbeiten</string>
     <string name="summary_sms_auto_trans">Lies die Banktransaktions-Update SMS und erstelle automatisch eine Transaktion</string>
@@ -160,6 +163,7 @@
     <string name="delete_transaction">Transaktion löschen</string>
     <string name="new_transaction">Neue Transaktion</string>
     <string name="error_payee_not_selected">Zahlungsempfänger/Zahler ist erforderlich</string>
+    <string name="error_fromaccount_not_selected">Empfängerkonto ist erforderlich</string>
     <string name="error_toaccount_not_selected">Empfängerkonto ist erforderlich</string>
     <string name="error_category_not_selected">Kategorie ist erforderlich</string>
     <string name="error_totamount_empty">Gesamtbetrag ist erforderlich</string>
@@ -213,7 +217,6 @@
     <string name="current_year">Laufendes Jahr</string>
     <string name="future_transactions">Zukünftige Transaktionen</string>
     <string name="show_transaction">Transaktion anzeigen</string>
-    <string name="changelog">Changelog</string>
     <string name="transaction_number">Transaktionsnummer</string>
     <string name="widget_summary">Übersicht</string>
     <string name="widget_all_accounts">Alle Konten</string>
@@ -236,7 +239,7 @@
     <string name="bi_weekly">Zweiwöchentlich</string>
     <string name="monthly">Monatlich</string>
     <string name="bi_monthly">Zweimonatlich</string>
-    <string name="quaterly">Vierteljährlich</string>
+    <string name="quarterly">vierteljährlich</string>
     <string name="half_year">Halbjährlich</string>
     <string name="yearly">Jährlich</string>
     <string name="four_months">Vier Monate</string>
@@ -290,6 +293,10 @@
     <string name="enter_your_previous_passcode">Geben Sie Ihren vorherigen Zugangscode ein</string>
     <!--<string name="passcode_update">passcode is updated</string>-->
     <string name="passcode_not_update">Zugangscode wurde nicht aktualisiert</string>
+    <string name="fingerprint_passcode_deactivated">Sicherheitscode wurde mit Fingerabdruck-Authentifizierung aktiviert, daher wurde der Zugangscode automatisch deaktiviert, bitte reaktivieren Sie den Zugangscode mit numerischem Wert</string>
+    <string name="preferences_fingerprint_auth_key">Fingerabdruck-Authentifizierungsschlüssel</string>
+    <string name="preferences_fingerprint_summary">Aktivieren, um die Fingerabdruck-Authentifizierung für die Anmeldung zu verwenden und den Passwort-Bildschirm zu deaktivieren. Der Benutzer kann jedoch keinen Fingerabdruck verwenden, um den Zugangscode zu aktivieren oder zu bearbeiten</string>
+    <string name="preferences_fingerprint_title">Authentifizierung per Fingerabdruck</string>
     <!-- 20121217 -->
     <string name="lookups_wildcard">Für Suchvorgänge können Sie das Platzhalterzeichen % verwenden</string>
     <string name="income_vs_expenses_current_month">Einkommen vs Ausgaben: Aktueller Monat</string>
@@ -300,8 +307,11 @@
     <string name="no_stock_data">Keine Bestandsdaten für dieses Konto vorhanden.</string>
     <string name="month">Monat</string>
     <string name="year">Jahr</string>
-    <string name="menu_reports">Berichte</string>
+    <string name="menu_reports">Eingebaute Berichte</string>
+    <string name="menu_general_report_group">Allgemeine Berichte</string>
+    <string name="title_activity_general_report">Allgemeiner Bericht</string>
     <string name="menu_report_income_vs_expenses">Einnahmen vs Ausgaben</string>
+    <string name="menu_report_cashflow">Geldfluss</string>
     <string name="total">Gesamt</string>
     <!--<string name="option">Option</string>-->
     <string name="all_time">Gesamter Zeitraum</string>
@@ -317,6 +327,7 @@
     <string name="date_format">Datumsformat</string>
     <string name="financial_year_start_day">Geschäftsjahr: Starttag</string>
     <string name="financial_year_start_month">Geschäftsjahr: Startmonat</string>
+    <string name="financial_year_not_set">Legen Sie das Startdatum des Geschäftsjahres fest.</string>
     <string name="menu_move_database_to_external_storage">Datenbank exportieren</string>
     <string name="database_has_been_moved">Die Datenbank wurde verschoben: %1$s</string>
     <string name="copy_database_on_external_storage_failed">Kopieren auf externen Datenträger fehlgeschlagen</string>
@@ -353,7 +364,7 @@
     <string name="open_database">Datenbank öffnen</string>
     <string name="synchronization_interval">Synchronisierungsintervall</string>
     <string name="summary_synchronization_interval">Wie oft soll synchronisiert werden?</string>
-    <string name="tips_new_version_dropbox">Beginnend mit Version 1.2.0 hat MoneyManager Ex für Android die DropBox syncronization engine geändert. Benutzer, die bereits Dropbox sync verwenden müssen die Konfigurationsdatei anpassen.\nDie Zugangsdaten und Auswahl der Datenbank befinden sich in den Einstellungen.\nVon Version 1.2.0 an kann MoneyManagerEx für Android die Datenbank automatisch synchronisieren.</string>
+    <string name="tips_new_version_dropbox">Ab Version 1.2.0 hat Money Manager Ex für Android die Dropbox-Synchronisierungs-Engine geändert. Die Benutzer, die bereits die Dropbox-Synchronisation verwenden, müssen die Konfiguration aktualisieren.\nDie Authentifizierung und die Auswahl der Datenbank befinden sich in den Einstellungen.\nAb Version 1.2.0 kann Money Manager Ex für Android die Datenbank automatisch synchronisieren.</string>
     <string name="title_transaction_shown_balance">Zeige den Saldo für jede Transaktion</string>
     <string name="summary_transaction_shown_balance">Zeige das Saldo für jede Transaktion. Die Darstellung des Saldos kann die Anwendung verlangsamen</string>
     <string name="menu_open_database">Datenbank öffnen</string>
@@ -408,6 +419,7 @@
     <string name="result_search">Suchergebnis</string>
     <string name="new_repeating_transaction">Neue geplante Buchung</string>
     <string name="edit_repeating_transaction">Geplante Buchung bearbeiten</string>
+    <string name="no_recurring_transaction">Geldfluss-Bericht verwendet geplante Transaktionen, aber keine geplante Transaktion gefunden</string>
     <string name="path_database_not_exists">Datenbankpfad existiert nicht</string>
     <string name="database_can_not_open_write">Die Datenbank kann nicht zum Schreiben geöffnet werden</string>
     <string name="time_frame">Zeitrahmen</string>
@@ -441,6 +453,9 @@
     <string name="sort_order">Sortierung</string>
     <string name="sort_by_name">Sortieren nach Name</string>
     <string name="sort_by_usage">Sortierung nach Verwendung</string>
+    <string name="sort_by_recent">Sortierung nach letzter Verwendung</string>
+    <string name="sort_date_desc">Absteigend nach Datum sortieren</string>
+    <string name="sort_date_asc">Aufsteigend nach Datum sortieren</string>
     <string name="choose_sorting">Wähle Sortierung</string>
     <string name="credit_card">Kreditkarte</string>
     <string name="cash_accounts">Geldkonten</string>
@@ -451,7 +466,6 @@
     <string name="montly_last_bussines_day">Monatlich (letzter Geschäftstag)</string>
     <!-- languages -->
     <string name="locale_application">Sprache der Anwendung</string>
-    <string name="locale_ar">Arabisch</string>
     <string name="transaction_cancel_confirm">Sind sie sicher, dass Sie alle Änderungen verwerfen möchten?</string>
     <string name="keep_editing">Weiter editieren</string>
     <string name="discard">Verwerfen</string>
@@ -538,11 +552,13 @@
     <string name="budget">Budget</string>
     <string name="budget_list">Budget-Liste</string>
     <string name="actual">Tatsächlich</string>
+    <string name="amount_available">Verfügbar</string>
     <string name="base_currency_not_set">Basiswährung wurde nicht festgelegt</string>
     <string name="error">Fehler</string>
     <string name="unhandled_crash">Unerwarteter Fehler. Bitte senden Sie uns das Protokoll (log file).</string>
     <string name="title_activity_currency_rates_report">Währungskurse</string>
     <string name="frequency">Häufigkeit</string>
+    <string name="select_columns">Sichtbare Spalten auswählen</string>
     <string name="update_available">Update verfügbar</string>
     <string name="update_available_online">Es ist eine aktualisierte Datenbankdatei online vorhanden. Möchten Sie aktualisieren?</string>
     <string name="currency_not_found">Währung nicht gefunden</string>
@@ -578,6 +594,7 @@
     <string name="value">Wert</string>
     <string name="view_transactions">Transaktionen anzeigen</string>
     <string name="view_transactions_sub">Transaktionen mit Unterkategorien anzeigen</string>
+    <string name="switch_active">Aktivieren/Inaktiv wechseln</string>
     <string name="error_downloading_symbol">Fehler Download Preis für Symbol</string>
     <string name="error_updating_rates">Fehler beim Aktualisieren der Kurse</string>
     <string name="error_no_price_found_for_symbol">Für das Symbol wurde kein Preis gefunden</string>
@@ -624,7 +641,8 @@
     <string name="budget_name">Budgetname</string>
     <string name="budget_year">Jahres Budget</string>
     <string name="budget_month">Monatsbudget</string>
-    <string name="copy">Kopie</string>
+    <string name="budget_month_optional">Budget Monat (optional)</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">Die App wird sich nun schließen, um die Änderungen wirksam zu machen. Bitte starten Sie neu.</string>
     <string name="print">Drucken</string>
     <string name="min_19">Sie benötigen mindestens Android 4.4 um das Dokument zu drucken.</string>
@@ -709,7 +727,9 @@
     <string name="filenames_differ">Die Dateinamen der lokalen und der Datei im Onlinespeicher unterscheiden sich. Breche die Synchronisierung ab.</string>
     <string name="both_files_modified">Sowohl die lokale als auch die Datenbank im Onlinespeicher wurden modifiziert!</string>
     <string name="sync_conflict">Synchronisierung fehlgeschlagen</string>
+    <string name="request_conflict_resolve">Konflikt lösen</string>
     <string name="no_remote_file">Bitte wählen Sie die externe Datei, die Sie für die Synchronisation verwenden wollen.</string>
+    <string name="request_conlict_reopen">Konflikt zwischen lokaler und Remote-Datei. Dies bedeutet, dass Ihre lokale Kopie nicht mit der Remote-Datei synchronisiert werden kann. Bitte exportieren Sie die Datenbank, wenn Sie Ihre lokale Kopie speichern möchten, oder öffnen Sie sie von Remote neu, wenn Sie Daten aus der Remote-Datei laden möchten.</string>
     <!-- Warnings -->
     <string name="no_accounts_available_for_selection">Es stehen keine Konten zur Auswahl. Bitte passen Sie Ihre Einstellungen zur Konten-Filterung an oder markieren Sie Konten als Favorit.</string>
     <!-- Errors -->
@@ -717,7 +737,8 @@
     <string name="remote_file_not_found">Datei im Onlinespeicher nicht gefunden</string>
     <string name="error_checking_remote">Fehler beim Überprüfen der Datenbank im Onlinespeicher auf Änderungen.</string>
     <string name="no_remote_change_date">Das Datum der externen Änderung wurde in den Metadaten nicht gefunden.</string>
-    <string name="remote_unavailable">Remote-Datei ist nicht verfügbar</string>
+    <string name="remote_unavailable">Remote-Datei ist nicht verfügbar.</string>
+    <string name="request_reopen">Remote-Datei ist nicht verfügbar. Dies bedeutet, dass Ihre lokale Kopie nicht mit einer Remote-Datei synchronisiert werden kann. Bitte exportieren Sie die Datenbank, wenn Sie Ihre lokale Kopie speichern möchten, oder öffnen Sie sie von Remote neu, wenn Sie Daten aus der Remote-Datei laden möchten.</string>
     <!-- Select database screen -->
     <string name="intro_text">Um MoneyManager Ex verwenden zu können, müssen Sie eine Datenbank haben, um Ihre Daten zu speichern. Bitte wählen Sie eine der verfügbaren Optionen.</string>
     <string name="intro_create_db">Sie können eine neue Datei erstellen und die ersten Einstellungen vornehmen.</string>
@@ -732,6 +753,7 @@
     <string name="save">Speichern</string>
     <string name="title_budget_show_simple_view">Zeige die einfache Budget-Ansicht</string>
     <string name="summary_budget_show_simple_view">Falls Budgets ausgewählt, einfache Ansicht benutzen</string>
+    <string name="title_budget_reload_forecast">Geplante Buchungen neu laden</string>
     <string name="title_pref_budget_financial_year">Geschäftsjahr im Budget verwenden</string>
     <string name="summary_pref_budget_financial_year">Wenn angekreuzt, verwenden die Budgets das Haushaltsjahr anstelle des Kalenderjahres</string>
     <string name="shares">Aktien</string>
@@ -741,10 +763,8 @@
     <string name="currency">Währung</string>
     <string name="menu_create_database">Datenbank erstellen</string>
     <string name="create_database">Datenbank erstellen</string>
-    <string name="pref_anonymous_usage">Anonyme Voranmeldung</string>
     <string name="summary_anonymous_usage">Aktivieren Sie das Senden anonymer Daten über ihre MMEX Nutzung</string>
     <string name="title_anonymous_usage">Anonyme Nutzungsdaten senden</string>
-    <string name="pref_auto_transaction_number">prefautotransactionnumber</string>
     <string name="title_auto_transaction_number">Transaktionsnummer automatisch ausfüllen</string>
     <!-- Notification Setting -->
     <string name="title_notifications_repeating_transaction">Benachrichtigung: geplante Buchung überfällig </string>
@@ -765,4 +785,40 @@
     <string name="issue_open">"Offene Themen auf GitHub"</string>
     <!-- Builder button -->
     <string name="CLEAR_ALL">Alle schließen</string>
+    <string name="empty_color_message">wähle eine Farbe</string>
+    <string name="menu_show_inactive">Inaktive anzeigen</string>
+    <string name="btn_continue">Weiter</string>
+    <!--- New navigation mode -->
+    <string name="dismiss">Verwerfen</string>
+    <string name="category_nav_mode">Neuer Navigationsmodus ist im Menü verfügbar</string>
+    <string name="remember_later">Später erinnern</string>
+    <!--Upload/Downlaod warnning -->
+    <string name="upload_warning">Upload Warnung</string>
+    <string name="download_warning">Download Warnung</string>
+    <string name="remote_file_change">Anzeige für Remote-Datei-Änderungen: </string>
+    <string name="local_file_change">Anzeige für lokale Dateiänderungen: </string>
+    <string name="msg_uploading_overwrite">Hochladen wird Ihre Remote-Version überschreiben.\nMöchten Sie fortfahren?</string>
+    <string name="msg_downloading_overwrite">Das Herunterladen wird Ihre lokale Version überschreiben.\nMöchten Sie fortfahren?</string>
+    <string name="menu_cashflow_all">Alle Konten</string>
+    <string name="menu_cashflow_open">Offene Konten</string>
+    <string name="menu_cashflow_favorite">Favorisierte Konten</string>
+    <string name="menu_cashflow_custom">Konten wählen&#8230;</string>
+    <string name="cash_ledger">Kassenbuch</string>
+    <!-- Merge -->
+    <string name="merge_take_ours">Lokal behalten</string>
+    <string name="merge_take_theirs">Fernbedienung</string>
+    <!-- Error Handling -->
+    <string name="title_activity_auth">Hoppla, etwas ist schiefgelaufen.</string>
+    <string name="bad_error_occurs">Es ist ein unerwarteter Fehler aufgetreten. Bitte wenden Sie sich an die Entwickler</string>
+    <string name="estimatedForPeriod">Schätzung für Periode</string>
+    <string name="forecast_remain">Prognostiziere verbleibende</string>
+    <string name="forecast_calculate">Berechne Prognose. Bitte warten...</string>
+    <string name="enter_budget">Budget eingeben</string>
+    <string name="enter_budget_value">Für Kategorie %1$s Budget für Zeitraum festlegen. Negative Werte für Ausgaben, positive Werte für Einnahmen verwenden:</string>
+    <string name="enter_budget_value_plus_minus">Neuen Wert eingeben</string>
+    <string name="merge_table">"Tabelle zusammenführen: "</string>
+    <!-- changelog -->
+    <string name="changelog">Changelog</string>
+    <string name="changelog_title">Wichtig! Was ist neu!!</string>
+    <string name="changelog_1086">Neue Version 5.4\n- Neue Beta-Funktion für die Merge-Engine hinzugefügt. Versucht die Dateien zusammenzuführen, wenn beide geändert wurden. Aktivieren Sie diese Funktion unter „Einstellungen“ > „Synchronisieren“ > „Zusammenführen“.</string>
 </resources>

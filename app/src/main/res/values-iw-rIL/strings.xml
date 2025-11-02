@@ -46,7 +46,6 @@
     <!-- preferences -->
     <string name="preferences_general">כללי</string>
     <string name="preferences_perdatabase">למסד נתונים</string>
-    <string name="preferences_dispaly">נראה ומרגיש</string>
     <string name="preferences_behaviour">התנהגות</string>
     <string name="base_currency">מטבע בסיס</string>
     <string name="base_currency_changed">מטבע בסיסי השתנה</string>
@@ -197,7 +196,6 @@
     <string name="current_year">שנה נוכחית</string>
     <string name="future_transactions">תנועות עתידיות</string>
     <string name="show_transaction">הצג תנועה</string>
-    <string name="changelog">יומן שינוים</string>
     <string name="transaction_number">מספר תנועה</string>
     <string name="widget_summary">סיכום</string>
     <string name="widget_all_accounts">כל החשבונות</string>
@@ -210,7 +208,6 @@
     <string name="bi_weekly">דו שבועי</string>
     <string name="monthly">חודשי</string>
     <string name="bi_monthly">דו-חודשי</string>
-    <string name="quaterly">רבעוני</string>
     <string name="half_year">חצי שנתי</string>
     <string name="yearly">שנתי</string>
     <string name="four_months">ארבעה חודשים</string>
@@ -264,7 +261,6 @@
     <string name="no_stock_data">אין נתוני מניות עבור חשבון זה.</string>
     <string name="month">חודש</string>
     <string name="year">השנה</string>
-    <string name="menu_reports">דוחות</string>
     <string name="menu_report_income_vs_expenses">הכנסה לעומת הוצאות</string>
     <string name="total">סך הכל</string>
     <!--<string name="option">Option</string>-->
@@ -315,7 +311,6 @@
     <string name="open_database">פתח מסד נתונים</string>
     <string name="synchronization_interval">מחזור סינכרון</string>
     <string name="summary_synchronization_interval">באיזו תכיפות לסנכרן?</string>
-    <string name="tips_new_version_dropbox">מגירסה 1.2.0 Money Manager Ex עבור אנדרואיד ניהול סינכרון עם Dropbox השתנה. עבור משתמשים שכבר משתמשים בסינכרון עם Dropbox, נדרש להגדיר מחדש את התצורה. \nThe הגדרת תצורת הסינכרון עם Dropbox, בחירת מסד הנתונים, ממוקם בהגדרות. \n מגירסה  1.2.0 Money Manager Ex עבור אנדרואיד יכול לסנכרן באופן אוטומטי את מסד הנתונים עם Dropbox</string>
     <string name="title_transaction_shown_balance">מציג יתרה  לכל תנועה</string>
     <string name="summary_transaction_shown_balance">מציג את יתרה לכל תנועה. הצגת יתרות עשויה להאט את היישום</string>
     <string name="menu_open_database">מסד נתונים פתוחה</string>
@@ -404,7 +399,6 @@
     <string name="montly_last_bussines_day">אחת לחודש (ביום העסקים האחרון)</string>
     <!-- languages -->
     <string name="locale_application">שפת יישום</string>
-    <string name="locale_ar">ערבית</string>
     <string name="transaction_cancel_confirm">האם אתה בטוח כי ברצונך למחוק את השינויים?</string>
     <string name="keep_editing">המשך בעריכה</string>
     <string name="discard">בטל</string>
@@ -567,7 +561,7 @@
     <string name="budget_name">שם תקציב</string>
     <string name="budget_year">שנת תקציב</string>
     <string name="budget_month">חודש תקציב</string>
-    <string name="copy">העתק</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">היישום ייסגר כעת כדי להחיל את השינויים. בבקשה תפעיל אותו מחדש.</string>
     <string name="print">הדפס</string>
     <string name="min_19">אתה צריך לפחות אנדרואיד 4.4 כדי להיות מסוגל להדפיס את המסמך.</string>
@@ -679,4 +673,11 @@
     <string name="shares_accounts">חשבון מניות</string>
     <!-- Notification Setting -->
     <!-- Builder button -->
+    <!--- New navigation mode -->
+    <!--Upload/Downlaod warnning -->
+    <string name="menu_cashflow_all">כל החשבונות</string>
+    <!-- Merge -->
+    <!-- Error Handling -->
+    <!-- changelog -->
+    <string name="changelog">יומן שינוים</string>
 </resources>

@@ -22,6 +22,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -32,8 +33,10 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cursoradapter.widget.SimpleCursorAdapter;
 import androidx.loader.app.LoaderManager;
@@ -44,13 +47,11 @@ import com.mikepenz.iconics.IconicsDrawable;
 import com.money.manager.ex.R;
 import com.money.manager.ex.adapter.MoneySimpleCursorAdapter;
 import com.money.manager.ex.common.BaseListFragment;
-import com.money.manager.ex.common.MmxCursorLoader;
 import com.money.manager.ex.core.ContextMenuIds;
 import com.money.manager.ex.core.IntentFactory;
 import com.money.manager.ex.core.UIHelper;
 import com.money.manager.ex.database.SQLTypeTransaction;
 import com.money.manager.ex.datalayer.PayeeRepository;
-import com.money.manager.ex.datalayer.Select;
 import com.money.manager.ex.domainmodel.Payee;
 import com.money.manager.ex.search.SearchParameters;
 import com.money.manager.ex.servicelayer.PayeeService;
@@ -60,8 +61,8 @@ import com.money.manager.ex.settings.AppSettings;
  * List of Payees. Used as a picker/selector also.
  */
 public class PayeeListFragment
-    extends BaseListFragment
-    implements LoaderManager.LoaderCallbacks<Cursor> {
+        extends BaseListFragment
+        implements LoaderManager.LoaderCallbacks<Cursor> {
 
     public static String mAction = Intent.ACTION_EDIT;
 
@@ -69,18 +70,24 @@ public class PayeeListFragment
 //    private static final long MENU_ITEM_ADD = 1;
     private static final int ID_LOADER_PAYEE = 0;
 
-    private static final String SORT_BY_USAGE = "(SELECT COUNT(*) FROM CHECKINGACCOUNT_V1 WHERE PAYEEID = CHECKINGACCOUNT_V1.PAYEEID AND (CHECKINGACCOUNT_V1.DELETEDTIME IS NULL OR CHECKINGACCOUNT_V1.DELETEDTIME = '') ) DESC";
-    private static final String SORT_BY_NAME = "UPPER(" + Payee.PAYEENAME + ")";
+    private static final int ORDER_BY_NAME = 0;
+    private static final int ORDER_BY_USAGE = 1;
+    private static final int ORDER_BY_RECENT = 2;
 
     private Context mContext;
     private String mCurFilter;
-    private int mSort = 0;
+//    private int mSort = 0;
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
         mContext = getActivity();
+        // mAction is not aways set since PayeeActivity is not call from main #2217
+        mAction = getActivity().getIntent().getAction();
+        if (mAction == null || !mAction.equals(Intent.ACTION_PICK)) {
+            mAction = Intent.ACTION_EDIT;
+        }
 
         setSearchMenuVisible(true);
         // Focus on search menu if set in preferences.
@@ -89,14 +96,40 @@ public class PayeeListFragment
         setMenuItemSearchIconified(!focusOnSearch);
 
         setEmptyText(getActivity().getResources().getString(R.string.payee_empty_list));
-        setHasOptionsMenu(true);
+        // setHasOptionsMenu(true);
 
         int layout = android.R.layout.simple_list_item_1;
 
         // associate adapter
         MoneySimpleCursorAdapter adapter = new MoneySimpleCursorAdapter(getActivity(),
-                layout, null, new String[] { Payee.PAYEENAME },
+                layout, null, new String[]{Payee.PAYEENAME},
                 new int[]{android.R.id.text1}, 0);
+
+        // overwrite to set inactive
+        adapter.setViewBinder(new SimpleCursorAdapter.ViewBinder() {
+            public boolean setViewValue(View aView, Cursor aCursor, int aColumnIndex) {
+                TextView textView = (TextView) aView;
+                boolean active;
+                if (aCursor.getString(aCursor.getColumnIndexOrThrow(Payee.ACTIVE)) == null) {
+                    // issue 2216: consider true if active column is not set, backward compatibulity
+                    active = true;
+                } else {
+                    active = (Integer.parseInt(aCursor.getString(aCursor.getColumnIndexOrThrow(Payee.ACTIVE))) != 0);
+                }
+                CharSequence text = aCursor.getString(aColumnIndex);
+                if (!TextUtils.isEmpty(adapter.getHighlightFilter())) {
+                    text = adapter.getCore().highlight(adapter.getHighlightFilter(), text.toString());
+                }
+                if (!active) {
+                    textView.setText(Html.fromHtml("<i>" + text + " [" + mContext.getString(R.string.inactive) + "]</i>", Html.FROM_HTML_MODE_COMPACT));
+                } else {
+                    textView.setText(text);
+                }
+                return true;
+            }
+        });
+
+
         // set adapter
         setListAdapter(adapter);
 
@@ -107,22 +140,29 @@ public class PayeeListFragment
         // init sort
 //        mSort = PreferenceManager.getDefaultSharedPreferences(getActivity())
 //                .getInt(getString(PreferenceConstants.PREF_SORT_PAYEE), 0);
-        mSort = settings.getPayeeSort();
+//        mSort = settings.getPayeeSort();
 
         // start loader
         getLoaderManager().initLoader(ID_LOADER_PAYEE, null, this);
 
         // set floating button visible
-        setFloatingActionButtonVisible(true);
-        attachFloatingActionButtonToListView();
+        setFabVisible(true);
     }
 
-    // Menu
-
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.menu_payee, menu);
+    public void onResume() {
+        super.onResume();
+        // force reset loader on start. try to fix 2217, not the best code
+        // becouse normaly was call duble
+        restartLoader();
+    }
+
+
+    // Menu
+    @Override
+    public void old_onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.old_onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_sort, menu);
 
         AppSettings settings = new AppSettings(mContext);
         int payeeSort = settings.getPayeeSort();
@@ -139,26 +179,49 @@ public class PayeeListFragment
                 item = menu.findItem(R.id.menu_sort_usage);
                 item.setChecked(true);
                 break;
+            case 2:
+                item = menu.findItem(R.id.menu_sort_recent);
+                item.setChecked(true);
+                break;
+        }
+
+        if (mAction.equals(Intent.ACTION_PICK) ) {
+            menu.findItem(R.id.menu_show_inactive).setVisible(false);
+        } else {
+            menu.findItem(R.id.menu_show_inactive).setVisible(true);
+            menu.findItem(R.id.menu_show_inactive).setChecked(settings.getShowInactive());
         }
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean old_onOptionsItemSelected(@NonNull MenuItem item) {
         AppSettings settings = new AppSettings(mContext);
 
         switch (item.getItemId()) {
             case R.id.menu_sort_name:
-                mSort = 0;
                 item.setChecked(true);
-                settings.set(R.string.pref_sort_payee, mSort);
+                settings.setPayeeSort(ORDER_BY_NAME);
                 // restart search
                 restartLoader();
                 return true;
 
             case R.id.menu_sort_usage:
-                mSort = 1;
                 item.setChecked(true);
-                settings.set(R.string.pref_sort_payee, mSort);
+                settings.setPayeeSort(ORDER_BY_USAGE);
+                // restart search
+                restartLoader();
+                return true;
+
+            case R.id.menu_sort_recent:
+                item.setChecked(true);
+                settings.setPayeeSort(ORDER_BY_RECENT);
+                // restart search
+                restartLoader();
+                return true;
+
+            case R.id.menu_show_inactive:
+                item.setChecked(!item.isChecked());
+                settings.setShowInactive(item.isChecked());
                 // restart search
                 restartLoader();
                 return true;
@@ -168,7 +231,7 @@ public class PayeeListFragment
                 getActivity().finish();
                 return true;
         }
-        return super.onOptionsItemSelected(item);
+        return super.old_onOptionsItemSelected(item);
     }
 
     // Context Menu
@@ -179,11 +242,14 @@ public class PayeeListFragment
 
         Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
         cursor.moveToPosition(info.position);
-        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndex(Payee.PAYEENAME)));
+        menu.setHeaderTitle(cursor.getString(cursor.getColumnIndexOrThrow(Payee.PAYEENAME)));
+
+        PayeeService payeeService = new PayeeService(getActivity());
 
         menu.add(Menu.NONE, ContextMenuIds.EDIT.getId(), Menu.NONE, getString(R.string.edit));
-        menu.add(Menu.NONE, ContextMenuIds.DELETE.getId(), Menu.NONE, getString(R.string.delete));
+        menu.add(Menu.NONE, ContextMenuIds.DELETE.getId(), Menu.NONE, getString(R.string.delete)).setEnabled(!payeeService.isPayeeUsed(info.id));
         menu.add(Menu.NONE, ContextMenuIds.VIEW_TRANSACTIONS.getId(), Menu.NONE, getString(R.string.view_transactions));
+        menu.add(Menu.NONE, ContextMenuIds.SWITCH_ACTIVE.getId(), Menu.NONE, getString(R.string.switch_active));
     }
 
     @Override
@@ -214,18 +280,7 @@ public class PayeeListFragment
                 break;
 
             case DELETE:
-                PayeeService service = new PayeeService(getActivity());
-                if (!service.isPayeeUsed(payee.getId())) {
-                    showDialogDeletePayee(payee.getId());
-                } else {
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(R.string.attention)
-                            .setIcon(new UIHelper(getActivity()).getIcon(GoogleMaterial.Icon.gmd_warning))
-                            .setMessage(R.string.payee_can_not_deleted)
-                            .setPositiveButton(android.R.string.ok, (dialog, which) -> dialog.dismiss())
-                            .create()
-                            .show();
-                }
+                showDialogDeletePayee(payee.getId());
                 break;
 
             case VIEW_TRANSACTIONS:
@@ -235,6 +290,13 @@ public class PayeeListFragment
 
                 Intent intent = IntentFactory.getSearchIntent(getActivity(), parameters);
                 startActivity(intent);
+                break; // issue #2217 view make also inactive
+            case SWITCH_ACTIVE:
+                payee.setActive(!payee.getActive());
+                PayeeRepository payeeRepository = new PayeeRepository(getActivity());
+                payeeRepository.save(payee);
+                restartLoader();
+                break;
         }
         return false;
     }
@@ -244,18 +306,17 @@ public class PayeeListFragment
     @Override
     public Loader<Cursor> onCreateLoader(int id, Bundle args) {
         if (id == ID_LOADER_PAYEE) {
-            String whereClause = null;
-            String[] selectionArgs = null;
-            if (!TextUtils.isEmpty(mCurFilter)) {
-                whereClause = Payee.PAYEENAME + " LIKE ?";
-                selectionArgs = new String[]{mCurFilter + '%'};
-            }
-            PayeeRepository repo = new PayeeRepository(getActivity());
-            Select query = new Select(repo.getAllColumns())
-                    .where(whereClause, selectionArgs)
-                    .orderBy(mSort == 1 ? SORT_BY_USAGE : SORT_BY_NAME);
+            // Initialize repository
+            PayeeRepository payeeRepository = new PayeeRepository(getActivity());
 
-            return new MmxCursorLoader(getActivity(), repo.getUri(), query);
+            // Get sort order from app settings
+            int sortOrder = new AppSettings(getContext()).getPayeeSort();
+
+            // Get whether to show inactive payees from app settings
+            boolean showInactive = new AppSettings(getContext()).getShowInactive();
+
+            // Use repository method to get the Cursor
+            return payeeRepository.getPayees(mCurFilter, showInactive, sortOrder);
         }
 
         return null;
@@ -286,7 +347,7 @@ public class PayeeListFragment
             if (isResumed()) {
                 setListShown(true);
                 if (data.getCount() <= 0 && getFloatingActionButton() != null) {
-                    getFloatingActionButton().show(true);
+                    setFabVisible(true);
                 }
             } else {
                 setListShownNoAnimation(true);
@@ -309,8 +370,8 @@ public class PayeeListFragment
         if (Intent.ACTION_PICK.equals(mAction)) {
             // Cursor that is already in the desired position, because positioned in the event onListItemClick
             Cursor cursor = ((SimpleCursorAdapter) getListAdapter()).getCursor();
-            long payeeId = cursor.getLong(cursor.getColumnIndex(Payee.PAYEEID));
-            String payeeName = cursor.getString(cursor.getColumnIndex(Payee.PAYEENAME));
+            long payeeId = cursor.getLong(cursor.getColumnIndexOrThrow(Payee.PAYEEID));
+            String payeeName = cursor.getString(cursor.getColumnIndexOrThrow(Payee.PAYEENAME));
 
             sendResultToActivity(payeeId, payeeName);
 

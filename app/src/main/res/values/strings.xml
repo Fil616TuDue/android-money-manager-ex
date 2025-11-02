@@ -51,7 +51,7 @@
     <!-- preferences -->
     <string name="preferences_general">General</string>
     <string name="preferences_perdatabase">Per-Database</string>
-    <string name="preferences_dispaly">Look &#38; Feel</string>
+    <string name="preferences_display">Look &#38; Feel</string>
     <string name="preferences_behaviour">Behaviour</string>
     <string name="base_currency">Base currency</string>
     <string name="base_currency_changed">Base currency changed</string>
@@ -73,6 +73,9 @@
     <string name="auto_sync_via_wifi_summary">Auto-synchronize only when on WiFi connection.</string>
     <string name="sync_on_app_start">Synchronize on app start.</string>
     <string name="sync_on_start">Sync on start</string>
+    <string name="sync_merge_database">EXPERIMENTAL: Merge databases</string>
+    <string name="sync_merge_database_on_sync">Merge database differences on sync.</string>
+    <string name="sync_merge_dialog_msg_format">Merging all %1$s%2$s</string>
 
     <!-- Receive SMS strings -->
     <string name="title_sms_auto_trans">Process Bank Transaction SMS</string>
@@ -171,6 +174,7 @@
     <string name="delete_transaction">Delete Transaction</string>
     <string name="new_transaction">New transaction</string>
     <string name="error_payee_not_selected">Payee is required</string>
+	<string name="error_fromaccount_not_selected">From Account is required</string>
     <string name="error_toaccount_not_selected">To Account is required</string>
     <string name="error_category_not_selected">Category is required</string>
     <string name="error_totamount_empty">Total amount is required</string>
@@ -227,7 +231,6 @@
     <string name="future_transactions">Future transactions</string>
 
     <string name="show_transaction">Show Transaction</string>
-    <string name="changelog">Changelog</string>
     <string name="transaction_number">Transaction number</string>
     <string name="widget_summary">Summary</string>
     <string name="widget_all_accounts">All Accounts</string>
@@ -252,7 +255,7 @@
     <string name="bi_weekly">Bi-Weekly</string>
     <string name="monthly">Monthly</string>
     <string name="bi_monthly">Bi-Monthly</string>
-    <string name="quaterly">Quaterly</string>
+    <string name="quarterly">Quarterly</string>
     <string name="half_year">Half-Yearly</string>
     <string name="yearly">Yearly</string>
     <string name="four_months">Four-Months</string>
@@ -308,6 +311,11 @@
     <string name="enter_your_previous_passcode">Enter your previous passcode</string>
     <!--<string name="passcode_update">passcode is updated</string>-->
     <string name="passcode_not_update">passcode is not updated</string>
+    <string name="fingerprint_passcode_deactivated">Security passcode was activated using Fingerprint Authentication, so the passcode has been deactivated automatically, please reactivate the passcode with numeric value</string>
+    <string name="preferences_fingerprint_auth_key">Fingerprint Authentication Key</string>
+    <string name="preferences_fingerprint_summary">Enable to use the Fingerprint authentication for login and disable passcode screen. However, user cannot use Fingerprint for activating or editing the passcode</string>
+    <string name="preferences_fingerprint_title">Fingerprint Authentication</string>
+
     <!-- 20121217 -->
     <string name="lookups_wildcard">For lookups you can use the % wildcard character</string>
     <string name="income_vs_expenses_current_month">Income vs Expenses: Current Month</string>
@@ -318,8 +326,11 @@
     <string name="no_stock_data">No stock data available for this account.</string>
     <string name="month">Month</string>
     <string name="year">Year</string>
-    <string name="menu_reports">Reports</string>
+    <string name="menu_reports">Build-in Reports</string> -->
+    <string name="menu_general_report_group">General Reports</string>
+    <string name="title_activity_general_report">General Report</string>
     <string name="menu_report_income_vs_expenses">Income Vs Expenses</string>
+    <string name="menu_report_cashflow">Cash Flow</string>
     <string name="total">Total</string>
     <!--<string name="option">Option</string>-->
     <string name="all_time">All Time</string>
@@ -335,6 +346,7 @@
     <string name="date_format">Date Format</string>
     <string name="financial_year_start_day">Financial Year: Start Day</string>
     <string name="financial_year_start_month">Financial Year: Start Month</string>
+    <string name="financial_year_not_set">Set Financial year start date in setting.</string>
     <string name="menu_move_database_to_external_storage">Export database</string>
     <string name="database_has_been_moved">The database has been moved: %1$s</string>
     <string name="copy_database_on_external_storage_failed">Copy database on external storage failed</string>
@@ -430,6 +442,7 @@
     <string name="result_search">Result of your search</string>
     <string name="new_repeating_transaction">New Scheduled Transaction</string>
     <string name="edit_repeating_transaction">Edit Scheduled Transaction</string>
+    <string name="no_recurring_transaction">Cashflow report use Schedule Transaction, but no schedule transaction found</string>
     <string name="path_database_not_exists">Database path not exists</string>
     <string name="database_can_not_open_write">The database can not be opened for writing</string>
     <string name="time_frame">Time Frame</string>
@@ -465,6 +478,9 @@
     <string name="sort_order">Sort Order</string>
     <string name="sort_by_name">Sort by name</string>
     <string name="sort_by_usage">Sort by usage</string>
+    <string name="sort_by_recent">Sort by recent</string>
+    <string name="sort_date_desc">Sort by date descending</string>
+    <string name="sort_date_asc">Sort by date ascending</string>
     <string name="choose_sorting">Choose sorting</string>
     <string name="credit_card">Credit Card</string>
     <string name="cash_accounts">Cash Accounts</string>
@@ -475,30 +491,45 @@
     <string name="montly_last_bussines_day">Monthly (last business day)</string>
     <!-- languages -->
     <string name="locale_application">Application Language</string>
-    <string name="locale_ar">Arabic</string>
-    <string name="locale_bs" translatable="false">Bosanski</string>
-    <string name="locale_cs" translatable="false">Čeština</string>
-    <string name="locale_da" translatable="false">Dansk</string>
-    <string name="locale_de" translatable="false">Deutsch</string>
-    <string name="locale_el" translatable="false">Ελληνικά</string>
-    <string name="locale_en" translatable="false">English</string>
-    <string name="locale_es" translatable="false">Español</string>
-    <string name="locale_fr" translatable="false">Français</string>
-    <string name="locale_he" translatable="false">עברית</string>
-    <string name="locale_hu" translatable="false">magyar</string>
-    <string name="locale_id" translatable="false">bahasa Indonesia</string>
-    <string name="locale_it" translatable="false">Italiano</string>
-    <string name="locale_ja" translatable="false">日本語</string>
-    <string name="locale_nl" translatable="false">Nederlands</string>
-    <string name="locale_pl" translatable="false">Polski</string>
-    <string name="locale_pt" translatable="false">Português</string>
-    <string name="locale_pt_BR" translatable="false">Português Brasileiro</string>
-    <string name="locale_ro" translatable="false">Română</string>
-    <string name="locale_ru" translatable="false">Русский</string>
-    <string name="locale_sk" translatable="false">slovenský</string>
-    <string name="locale_tr" translatable="false">Türkçe</string>
-    <string name="locale_uk" translatable="false">українська</string>
-    <string name="locale_vi" translatable="false">Tiếng Việt</string>
+    <string name="locale_ar_rSA" translatable="false">Arabic</string>
+    <string name="locale_bs_rBA" translatable="false">Bosanski</string>
+    <string name="locale_cs_rCZ" translatable="false">Čeština</string>
+    <string name="locale_da_rDK" translatable="false">Dansk</string>
+    <string name="locale_de_rDE" translatable="false">Deutsch</string>
+    <string name="locale_el_rGR" translatable="false">Ελληνικά</string>
+    <string name="locale_en_rUS" translatable="false">English</string>
+    <string name="locale_es_rES" translatable="false">Español</string>
+    <string name="locale_et_rEE" translatable="false">Estonian</string>
+    <string name="locale_fa_rIR" translatable="false">Persian (Iran)</string>
+    <string name="locale_fil_rPH" translatable="false">Filipino (Philippines)</string>
+    <string name="locale_fr_rFR" translatable="false">Français</string>
+    <string name="locale_hi_rIN" translatable="false">Hindi - INDIA</string>
+    <string name="locale_hr_rHR" translatable="false">Croatian (Croatia)</string>
+    <string name="locale_hu_rHU" translatable="false">Magyar</string>
+    <string name="locale_in_rID" translatable="false">Bahasa Indonesia</string>
+    <string name="locale_it_rIT" translatable="false">Italiano</string>
+    <string name="locale_iw_rIL" translatable="false">עברית</string>
+    <string name="locale_ja_rJP" translatable="false">日本語</string>
+    <string name="locale_ka_rGE" translatable="false">Georgian</string>
+    <string name="locale_ko_rKR" translatable="false">Korean (South Korea)</string>
+    <string name="locale_nl_rNL" translatable="false">Nederlands</string>
+    <string name="locale_pl_rPL" translatable="false">Polski</string>
+    <string name="locale_pt_rBR" translatable="false">Português Brasileiro</string>
+    <string name="locale_pt_rPT" translatable="false">Português</string>
+    <string name="locale_ro_rRO" translatable="false">Română</string>
+    <string name="locale_ru_rRU" translatable="false">Русский</string>
+    <string name="locale_sk_rSK" translatable="false">slovenský</string>
+    <string name="locale_sl_rSI" translatable="false">Slovenian (Slovenia)</string>
+    <string name="locale_sr_rCS" translatable="false">Serbian</string>
+    <string name="locale_sv_rSE" translatable="false">Swedish (Sweden)</string>
+    <string name="locale_ta_rIN" translatable="false">தமிழ்</string>
+    <string name="locale_th_rTH" translatable="false">Thai (Thailand)</string>
+    <string name="locale_tl_rPH" translatable="false">Tagalog</string>
+    <string name="locale_tr_rTR" translatable="false">Türkçe</string>
+    <string name="locale_uk_rUA" translatable="false">українська</string>
+    <string name="locale_ur_rIN" translatable="false">Urdu (India)</string>
+    <string name="locale_ur_rPK" translatable="false">Urdu (Pakistan)</string>
+    <string name="locale_vi_rVN" translatable="false">Tiếng Việt</string>
     <string name="locale_zh_rCN" translatable="false">简体中文</string>
     <string name="locale_zh_rTW" translatable="false">正體中文</string>
 
@@ -588,11 +619,13 @@
     <string name="budget">Budget</string>
     <string name="budget_list">Budget list</string>
     <string name="actual">Actual</string>
+    <string name="amount_available">Available</string>
     <string name="base_currency_not_set">Base currency has not been set</string>
     <string name="error">Error</string>
     <string name="unhandled_crash">Unexpected error. Please send us the log.</string>
     <string name="title_activity_currency_rates_report">Currency Rates</string>
     <string name="frequency">Frequency</string>
+    <string name="select_columns">Select Visibile Columns</string>
     <string name="update_available">Update available</string>
     <string name="update_available_online">There is an updated database file available online. Would you like to update?</string>
     <string name="currency_not_found">Currency not found</string>
@@ -631,6 +664,7 @@
 
     <string name="view_transactions">View transactions</string>
     <string name="view_transactions_sub">View transactions with subcategories</string>
+    <string name="switch_active">Switch Active/Inactive</string>
     <string name="error_downloading_symbol">Error downloading price for symbol</string>
     <string name="error_updating_rates">Error updating rates</string>
     <string name="error_no_price_found_for_symbol">No price found for symbol</string>
@@ -683,8 +717,9 @@
     <string name="budget_name">Budget Name</string>
     <string name="budget_year">Budget Year</string>
     <string name="budget_month">Budget Month</string>
+    <string name="budget_month_optional">Budget Month (optional)</string>
 
-    <string name="copy">Copy</string>
+    <!-- string name="copy">Copy</string -->
     <string name="app_restart">The app will now close to apply the changes. Please restart.</string>
     <string name="print">Print</string>
     <string name="min_19">You need at least Android 4.4 to be able to print the document.</string>
@@ -773,7 +808,9 @@
     <string name="filenames_differ">The remote and local filenames differ. Aborting synchronization.</string>
     <string name="both_files_modified">Both the local and the remote database files have been modified!</string>
     <string name="sync_conflict">Sync conflict</string>
+    <string name="request_conflict_resolve">Resolve Conflict</string>
     <string name="no_remote_file">Please select the remote file to use for synchronization.</string>
+    <string name="request_conlict_reopen">Conflict between local and remote file. This cause your local copy cannot be synced with remote one. Please export DB if you want to save your local copy, or Reopen from remote if you want to load data from remote file.</string>
 
     <!-- Warnings -->
     <string name="no_accounts_available_for_selection">There are no accounts available for selection. Please adjust your preferences for account filtering or mark some accounts as favourite.</string>
@@ -783,7 +820,8 @@
     <string name="remote_file_not_found">Remote file not found</string>
     <string name="error_checking_remote">Error checking for remote changes.</string>
     <string name="no_remote_change_date">The remote change date not found in the metadata.</string>
-    <string name="remote_unavailable">Remote file is unavailable</string>
+    <string name="remote_unavailable">Remote file is unavailable.</string>
+    <string name="request_reopen">Remote file is not accessible. This cause your local copy cannot be synced with remote one. Please export DB if you want to save your local copy, or Reopen from remote if you want to load data from remote file.</string>
 
     <!-- Select database screen -->
     <string name="intro_text">To start using Money Manager Ex, you need to have a database file to store your data. Please select one of the available options below.</string>
@@ -802,7 +840,7 @@
 
     <string name="title_budget_show_simple_view">Show simple budget view</string>
     <string name="summary_budget_show_simple_view">If checked budgets use the simplified view</string>
-
+    <string name="title_budget_reload_forecast">Reload Schedule Transaction</string>
     <string name="title_pref_budget_financial_year">Use financial year in budget</string>
     <string name="summary_pref_budget_financial_year">If checked budgets use financial year instead of calendar year</string>
 
@@ -814,10 +852,10 @@
     <string name="currency">Currency</string>
     <string name="menu_create_database">Create Database</string>
     <string name="create_database">Create Database</string>
-    <string name="pref_anonymous_usage">prefanonymoususage</string>
+    <string name="pref_anonymous_usage" translatable="false">prefanonymoususage</string>
     <string name="summary_anonymous_usage">Enable to help us sending anonymous data about MMEX usage</string>
     <string name="title_anonymous_usage">Send anonymous usage data</string>
-    <string name="pref_auto_transaction_number">prefautotransactionnumber</string>
+    <string name="pref_auto_transaction_number"  translatable="false">prefautotransactionnumber</string>
     <string name="title_auto_transaction_number">Auto populate transaction number</string>
 
     <!-- Notification Setting -->
@@ -833,6 +871,9 @@
     <string name="notification_channel_fileoperation_uploadin">Mmex Uploading</string>
     <string name="notification_channel_fileoperation_complete">Mmex Upload Complete</string>
     <string name="notification_channel_fileoperation_conflict">Mmex Sync Conflict</string>
+    <string name="notification_channel_syncing">Sync Channel</string>
+    <string name="notification_channel_syncing__description">Sync in progress notification channel</string>
+
     <string name="show">Show</string>
     <string name="attachment_folder">Attachment Folder</string>
     <string name="attachment_folder_summary">Select the folder where attachments will be saved</string>
@@ -842,5 +883,48 @@
 
     <!-- Builder button -->
     <string name="CLEAR_ALL">Clear all</string>
+    <string name="empty_color_message">choose a color</string>
+    <string name="menu_show_inactive">Show inactive</string>
+    <string name="btn_continue">Continue</string>
+
+    <!--- New navigation mode -->
+    <string name="dismiss">Dismiss</string>
+    <string name="category_nav_mode">New navigation mode is available under menu</string>
+    <string name="remember_later">Remember me Later</string>
+
+    <!--Upload/Downlaod warnning -->
+    <string name="upload_warning">Upload Warning</string>
+    <string name="download_warning">Download Warning</string>
+    <string name="remote_file_change">Remote file changes indicator: </string>
+    <string name="local_file_change">Local file changes indicator: </string>
+    <string name="msg_uploading_overwrite">Uploading will overwrite your remote version.\nDo you want to continue?</string>
+    <string name="msg_downloading_overwrite">Downloading will overwrite your local version.\nDo you want to continue?</string>
+    <string name="menu_cashflow_all">All Accounts</string>
+    <string name="menu_cashflow_open">Open Accounts</string>
+    <string name="menu_cashflow_favorite">Favorite Accounts</string>
+    <string name="menu_cashflow_custom">Select Accounts…</string>
+    <string name="cash_ledger">Cash Ledger</string>
+
+    <!-- Merge -->
+    <string name="merge_take_ours">Keep local</string>
+    <string name="merge_take_theirs">Take remote</string>
+
+    <!-- Error Handling -->
+    <string name="title_activity_auth">Opps! Something went wrong.</string>
+    <string name="bad_error_occurs">We are so sad to notice an unexpected error. please report to developer</string>
+    <string name="estimatedForPeriod">Estimate For Period</string>
+    <string name="forecast_remain">Forecast Remain</string>
+    <string name="forecast_calculate">Calculating Forecast. Please wait…</string>
+    <string name="enter_budget">Enter Budget</string>
+    <string name="enter_budget_value">For Category %1$s, set budget for period. Use negative for expenses, positive for incomes:</string>
+    <string name="enter_budget_value_plus_minus">Enter new value</string>
+    <string name="merge_table">"Merging Table: "</string>
+
+
+    <!-- changelog -->
+    <string name="changelog">Changelog</string>
+    <string name="changelog_title">Important What\'s new!!</string>
+    <string name="changelog_1086">New version 5.4\n- Added new Beta feature for Merge engine. Try to merge file when both are changed. Enable it in setting->Sync->Merge</string>
+    <string name="currency_save_error">Error while insert Currency. Probably currency %s is already defined.</string>
 
 </resources>

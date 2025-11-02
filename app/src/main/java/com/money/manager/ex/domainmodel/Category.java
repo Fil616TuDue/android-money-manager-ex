@@ -43,12 +43,9 @@ public class Category
         super(contentValues);
     }
 
-    public Long getId() {
-        return getLong(CATEGID);
-    }
-
-    public void setId(Long value) {
-        setLong(CATEGID, value);
+    @Override
+    public String getPrimaryKeyColumn() {
+        return CATEGID;  // This returns the column name
     }
 
     public long getParentId() {
@@ -73,6 +70,16 @@ public class Category
     public String getBasename() { return getString(BASENAME);}
 
     public void setBasename(String value) { setString(BASENAME, value);}
+
+    public boolean getActive() {
+        if (getLong(ACTIVE) == null ) return false;
+        return (getLong(ACTIVE) != 0);
+    }
+
+    public void setActive(boolean value) {
+        setLong(ACTIVE, (value ? 1L : 0L));
+    }
+
 }
 
 

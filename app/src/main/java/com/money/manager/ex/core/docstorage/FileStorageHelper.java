@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.nio.file.Files;
@@ -76,7 +77,9 @@ public class FileStorageHelper {
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");
-            intent.putExtra(Intent.EXTRA_TITLE, "your_data.mmb");
+            // set default file name as your_data_<creationDateAndTime>.mmb
+            String creationDateAndTime = new MmxDate().toString("yyyyMMdd_HHmmss");
+            intent.putExtra(Intent.EXTRA_TITLE, "your_data_" + creationDateAndTime + ".mmb");
             host.startActivityForResult(intent, requestCode);
         } catch (ActivityNotFoundException e) {
             Timber.e(e, "No storage providers found.");
@@ -101,6 +104,20 @@ public class FileStorageHelper {
     public DatabaseMetadata createDatabase(Intent activityResultData) {
         Uri docUri = getDatabaseUriFromProvider(activityResultData);
         DocFileMetadata fileMetadata = DocFileMetadata.fromUri(_host, docUri);
+
+        // During creation if user select a file that already exists file name will be in form
+        // fileMetadata.Name = "<existing file name with extention> (1)"
+        // this cause subsequent issue becouse filename has no .mmb or emb extension
+        // see https://issuetracker.google.com/issues/37136466
+        if (!(fileMetadata.Name.endsWith(".mmb") || fileMetadata.Name.endsWith(".emb"))) {
+            AlertDialog.Builder alertDialog = new AlertDialog.Builder(_host);
+            alertDialog.setTitle("Invalid file name")
+                    .setMessage("Please select unique filename or use Open")
+                    .setPositiveButton(android.R.string.ok, null);
+            alertDialog.show();
+            return null;
+        }
+
         DatabaseMetadata metadata = DatabaseMetadata.fromDocFileMetadata(_host, fileMetadata);
 
         pullDatabase(metadata);
@@ -146,6 +163,23 @@ public class FileStorageHelper {
             put("authority", uri.getAuthority());
             put("result", "pullDatabase");
         }});
+    }
+
+    /**
+     * Downloads the remote file into a temporary file.
+     *
+     * @param metadata Database file metadata.
+     */
+    public void pullDatabaseToTmpFile(DatabaseMetadata metadata) {
+        // copy the contents into a local database file.
+        Uri uri = Uri.parse(metadata.remotePath);
+        try {
+            // fix localTmpPtah null after first run
+            this.downloadDatabase(uri, metadata.getTmpFilePath());
+        } catch (Exception e) {
+            Timber.e(e);
+            return;
+        }
     }
 
     /**
@@ -212,6 +246,10 @@ public class FileStorageHelper {
      */
     private void uploadDatabase(DatabaseMetadata metadata) {
         ContentResolver resolver = getContext().getContentResolver();
+        MmxDatabaseUtils utils = new MmxDatabaseUtils(getContext());
+        MmxDate lastSyncDateBackup = utils.getLastSyncDate(); // in case the sync fails
+        utils.setLastSyncDate(new MmxDate(new Date()));
+        boolean successfullySynced = false;
         Uri remoteUri = Uri.parse(metadata.remotePath);
 
         File localFile = new File(metadata.localPath);
@@ -223,15 +261,23 @@ public class FileStorageHelper {
 
             // Use Files.copy() for direct file-to-stream copy
             try (OutputStream outputStream = new FileOutputStream(pfd.getFileDescriptor())) {
-                Files.copy(localFile.toPath(), outputStream);
+                long bytesCopied = Files.copy(localFile.toPath(), outputStream);
                 // Notify resolver to ensure synchronization
                 resolver.notifyChange(remoteUri, null);
-                Timber.d("Database stored successfully to %s", remoteUri);
+                Timber.d("Database stored %d bytes to %s",bytesCopied, remoteUri);
+                successfullySynced = true;
             }
         } catch (FileNotFoundException e) {
             Timber.e(e, "File not found during upload: %s, URI: %s", metadata.localPath, remoteUri);
         } catch (IOException e) {
             Timber.e(e, "IO error during upload: %s", metadata.localPath);
+        } catch (Exception e) {
+            Timber.e(e, "Error during upload: %s", remoteUri);
+        } finally {
+            if (!successfullySynced) {
+                // reset lastSync Date
+                utils.setLastSyncDate(lastSyncDateBackup);
+            }
         }
     }
 
@@ -254,15 +300,20 @@ public class FileStorageHelper {
                     throw new IOException("InputStream is null for URI: " + uri);
                 }
                 long bytesCopied = ByteStreams.copy(is, os);
-                Timber.i("Copied %d bytes", bytesCopied);
+                Timber.d("Copied %d bytes", bytesCopied);
             } catch (Exception e) {
                 Timber.e(e, "Error downloading database");
                 throw new RuntimeException(e); // Wrap exception for CompletableFuture
             }
         });
 
-        // Wait for the async task to complete
-        downloadTask.get(); // Propagates exceptions if any
+        // Wait for the async task to complete, byt try to handle timeout
+        try {
+            downloadTask.get(); // Propagates exceptions if any
+        } catch ( Exception e ) {
+            Timber.e(e, "Error downloading database");
+            throw new RuntimeException(e); // propagate
+        }
 
         // Replace the local database with the downloaded version
         File localDatabaseFile = new File(localPath);
@@ -281,7 +332,13 @@ public class FileStorageHelper {
             public void run() {
                 // Fetch the remote metadata until it has reflected the upload.
                 Uri uri = Uri.parse(metadata.remotePath);
-                DocFileMetadata remote = DocFileMetadata.fromUri(_host, uri);
+                DocFileMetadata remote;
+                try {
+                     remote = DocFileMetadata.fromUri(_host, uri);
+                } catch (Exception e) {
+                    Timber.e(e, "Error fetching remote metadata");
+                    return;
+                }
                 Date storedLastChange = MmxDate.fromIso8601(metadata.remoteLastChangedDate).toDate();
 
                 if (remote.lastModified.toDate().equals(storedLastChange)) {

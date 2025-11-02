@@ -33,8 +33,9 @@ import com.money.manager.ex.datalayer.SplitScheduledCategoryRepository;
 import com.money.manager.ex.datalayer.TaglinkRepository;
 import com.money.manager.ex.domainmodel.AccountTransaction;
 import com.money.manager.ex.domainmodel.RecurringTransaction;
+import com.money.manager.ex.domainmodel.RefType;
 import com.money.manager.ex.domainmodel.SplitRecurringCategory;
-import com.money.manager.ex.domainmodel.Taglink;
+import com.money.manager.ex.domainmodel.TagLink;
 import com.money.manager.ex.scheduled.Recurrence;
 import com.money.manager.ex.utils.MmxDate;
 
@@ -269,12 +270,16 @@ public class RecurringTransactionService
         // Exit if the deletion of splits failed.
         if(!result) return false;
 
+        // delete tags
+        TaglinkRepository tagLinkRepo = new TaglinkRepository(getContext());
+        tagLinkRepo.deleteForType(this.recurringTransactionId, RefType.RECURRING_TRANSACTION);
+
         // Delete recurring transactions.
         ScheduledTransactionRepository repo = new ScheduledTransactionRepository(getContext());
-        long deleteResult = repo.delete(this.recurringTransactionId);
+        boolean deleteResult = repo.delete(this.recurringTransactionId);
 //        long deleteResult = getContext().getContentResolver().delete(repo.getUri(),
 //                RecurringTransaction.BDID + "=" + this.recurringTransactionId, null);
-        if (deleteResult == 0) {
+        if (!deleteResult) {
             Toast.makeText(getContext(), R.string.db_delete_failed, Toast.LENGTH_SHORT).show();
             Log.w(LOGCAT, "Deleting recurring transaction " +
                     this.recurringTransactionId + " failed.");
@@ -327,6 +332,7 @@ public class RecurringTransactionService
      */
     public ArrayList<ISplitTransaction> loadSplitTransactions() {
         ArrayList<ISplitTransaction> result = new ArrayList<>();
+        TaglinkRepository taglinkRepository = new TaglinkRepository(getContext());
 
         Cursor cursor = this.getCursorForSplitTransactions();
         if (cursor == null) return result;
@@ -334,6 +340,9 @@ public class RecurringTransactionService
         while (cursor.moveToNext()) {
             SplitRecurringCategory entity = new SplitRecurringCategory();
             entity.loadFromCursor(cursor);
+
+            // load tag for split
+            entity.setTagLinks(taglinkRepository.loadByRef(entity.getId(), entity.getTransactionModel()));
 
             result.add(entity);
         }
@@ -464,23 +473,127 @@ public class RecurringTransactionService
         AccountTransaction accountTrx = AccountTransaction.create();
         accountTrx.setDate(scheduledTrx.getPaymentDate());
         accountTrx.setAccountId(scheduledTrx.getAccountId());
-        accountTrx.setAccountToId(scheduledTrx.getToAccountId());
+        accountTrx.setToAccountId(scheduledTrx.getToAccountId());
         accountTrx.setTransactionType(TransactionTypes.valueOf(scheduledTrx.getTransactionCode()));
         accountTrx.setStatus(scheduledTrx.getStatus());
         accountTrx.setAmount(scheduledTrx.getAmount());
-        accountTrx.setAmountTo(scheduledTrx.getAmountTo());
+        accountTrx.setToAmount(scheduledTrx.getToAmount());
         accountTrx.setPayeeId(scheduledTrx.getPayeeId());
         accountTrx.setCategoryId(scheduledTrx.getCategoryId());
         accountTrx.setTransactionNumber(scheduledTrx.getTransactionNumber());
         accountTrx.setNotes(scheduledTrx.getNotes());
+        accountTrx.setColor(scheduledTrx.getColor());
 
         // tags
         TaglinkRepository taglinkRepository = new TaglinkRepository( getContext() );
-        accountTrx.setTags(
-                Taglink.clearCrossReference(
-                        taglinkRepository.loadTaglinksFor(scheduledTrx.getId(), scheduledTrx.getTransactionModel())));
+        accountTrx.setTagLinks(
+                TagLink.clearCrossReference(
+                        taglinkRepository.loadByRef(scheduledTrx.getId(), scheduledTrx.getTransactionModel())));
+
+        accountTrx.setColor(scheduledTrx.getColor());
+
+        // split
+        SplitScheduledCategoryRepository splitRepo = new SplitScheduledCategoryRepository( getContext() );
+        // now we have scheuletrx.getTAgs that is SplitRecurring isntace
+        // and we nee to setup new model for SplitTransaaction
+        accountTrx.createSplitFromRecurring(splitRepo.loadSplitCategoriesFor(scheduledTrx.getId()));
 
         return  accountTrx;
     }
+
+
+    public RecurringTransaction getSimulatedTransaction() {
+        if (recurringTransactionId <= 0) {
+            return null;
+        }
+        RecurringTransaction tx = getRecurringTransaction();
+        if (tx == null) {
+            return null;
+        }
+        return getRecurringTransaction();
+    }
+
+    public RecurringTransaction getSimulatedTransactionAsClone() {
+        RecurringTransaction tx = getRepository().load(recurringTransactionId);
+        tx.setPaymentDate(getSimulatedTransaction().getPaymentDate());
+        return tx;
+    }
+    /**
+     * @return true transaction is moved next, false transaction was ended
+     */
+    public boolean simulateMoveNext() {
+        RecurringTransaction tx = getRecurringTransaction();
+        if (tx == null) {
+            return false;
+        }
+
+        Integer recurrenceType = tx.getRecurrenceInt();
+        if (recurrenceType == null) {
+            return false;
+        }
+
+        /**
+         * The action will depend on the transaction preferences.
+         */
+        Recurrence recurrence = Recurrence.valueOf(recurrenceType);
+        if (recurrence == null) {
+            return false;
+        }
+
+        switch (recurrence) {
+            // periodical (monthly, weekly)
+            case ONCE:
+                // exit now.
+                return false;
+
+            case WEEKLY:
+            case BIWEEKLY:
+            case MONTHLY:
+            case BIMONTHLY:
+            case QUARTERLY:
+            case SEMIANNUALLY:
+            case ANNUALLY:
+            case FOUR_MONTHS:
+            case FOUR_WEEKS:
+            case DAILY:
+            case MONTHLY_LAST_DAY:
+            case MONTHLY_LAST_BUSINESS_DAY:
+                moveDatesForward();
+                if (tx.getPaymentsLeft() == null || tx.getPaymentsLeft() <= 0) {
+                    // no decrease. next transaction is valid
+                    return true;
+                } else {
+                    decreasePaymentsLeft();
+                    if ( tx.getPaymentsLeft() == 1 ) {
+                        tx.setRecurrence(Recurrence.ONCE);
+                        return true;
+                    } else {
+                        if (tx.getPaymentsLeft() == 0) {
+                            // no more payments
+                            return false;
+                        } else {
+                            // more payement
+                            return true;
+                        }
+                    }                }
+//                break;
+            // every n periods
+            case EVERY_X_DAYS:
+            case EVERY_X_MONTHS:
+                moveDatesForward();
+                break;
+            // in n periods
+            case IN_X_DAYS:
+            case IN_X_MONTHS:
+                // reset number of periods
+                mRecurringTransaction.setPaymentsLeft(Constants.NOT_SET);
+                break;
+            default:
+                break;
+        }
+
+        return true;
+    }
+
 
 }

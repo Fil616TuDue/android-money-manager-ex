@@ -103,4 +103,24 @@ public class AppSettings
     public int getPayeeSort() {
         return get(R.string.pref_sort_payee, 0);
     }
+    public void setPayeeSort(int value) { set(R.string.pref_sort_payee, value); }
+
+    public int getCategorySort() { return get("pref_category_sort", 0); }
+    public void setCategorySort(int value) { set("pref_category_sort", value); }
+
+    public int getCategoryNavMode() { return get("pref_category_nav_mode", -1); }
+    public void setCategoryNavMode(int value) { set("pref_category_nav_mode", value); }
+
+
+    public int getTagSort() { return get("pref_tag_sort", 0); }
+    public void setTagSort(int value) { set("pref_tag_sort", value); }
+
+    public boolean getShowInactive() {return get("pref_show_inactive", true); }
+    public void setShowInactive(boolean value) { set("pref_show_inactive", value); }
+
+    public int getTransactionSort() {return get("getTransactionSort", 0); }
+    public void setTransactionSort(int value) { set("getTransactionSort", value); }
+
 }
+
+

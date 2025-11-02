@@ -20,6 +20,7 @@ package com.money.manager.ex.core.ioc;
 import com.money.manager.ex.MmxContentProvider;
 import com.money.manager.ex.about.AboutFragment;
 import com.money.manager.ex.budget.BudgetAdapter;
+import com.money.manager.ex.budget.BudgetService;
 import com.money.manager.ex.common.CalculatorActivity;
 import com.money.manager.ex.core.Core;
 import com.money.manager.ex.core.FormatUtilities;
@@ -27,8 +28,6 @@ import com.money.manager.ex.core.Passcode;
 import com.money.manager.ex.core.UIHelper;
 import com.money.manager.ex.currency.CurrencyService;
 import com.money.manager.ex.currency.list.CurrencyListFragment;
-import com.money.manager.ex.datalayer.StockHistoryRepositorySql;
-import com.money.manager.ex.datalayer.StockRepositorySql;
 import com.money.manager.ex.home.HomeFragment;
 import com.money.manager.ex.home.MainActivity;
 import com.money.manager.ex.home.SelectDatabaseActivity;
@@ -37,7 +36,6 @@ import com.money.manager.ex.investment.prices.ISecurityPriceUpdater;
 import com.money.manager.ex.investment.InvestmentTransactionEditActivity;
 import com.money.manager.ex.investment.PriceEditActivity;
 import com.money.manager.ex.investment.PriceEditModel;
-import com.money.manager.ex.investment.morningstar.MorningstarPriceUpdater;
 import com.money.manager.ex.scheduled.ScheduledTransactionEditActivity;
 import com.money.manager.ex.scheduled.ScheduledTransactionListFragment;
 import com.money.manager.ex.reports.BaseReportFragment;
@@ -96,7 +94,6 @@ public interface MmxComponent {
 
     // Custom objects
     void inject(ISecurityPriceUpdater updater);
-    void inject(MorningstarPriceUpdater updater);
     void inject(AppSettings settings);
     void inject(Core core);
     void inject(MmxContentProvider provider);
@@ -113,15 +110,11 @@ public interface MmxComponent {
     // Business Services
     void inject(CurrencyService service);
     void inject(InfoService service);
+    void inject(BudgetService service);
 
     // Intent Services
     void inject(SyncService service);
 
-    // Repositories
-    void inject(StockRepositorySql repository);
-    void inject(StockHistoryRepositorySql repository);
-
     // Adapters
     void inject(BudgetAdapter adapter);
-
 }
